@@ -49,10 +49,15 @@ types: `feat`, `fix`, `chore`, `docs`, `style`, `refactor`, `perf`, `test`, or
 Only `feat` and `fix` commits (or a `BREAKING CHANGE` footer) trigger a new
 release.
 
+The documentation build (`build_docs` / `publish_docs`) runs only on `docs`
+commits and on release commits (`feat` / `fix`). Other types (such as `ci` or
+`chore`) do not trigger it.
+
 ## Development setup
 
 ```bash
-# Requires Node.js 22 (see .node-version)
+# Node.js — .node-version pins the version used for the production build.
+# Local development can use that version or any newer one.
 npm ci             # install dependencies
 npm test           # run the unit tests
 npm run type-check
