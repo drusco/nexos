@@ -23,5 +23,5 @@
       { "allowInterfaces": "with-single-extends" }
     ]
   },
-  "ignorePatterns": ["node_modules/*", "dist/*", "coverage/*", "docusaurus/*"]
+  "ignorePatterns": ["node_modules/*", "dist/*", "coverage/*", "docs/*"]
 }
