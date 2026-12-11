@@ -59,10 +59,8 @@ jobs:
       - name: Fetch Latest Pre-Release Tag
         id: pre_release_tag
         run: |
-          PRE_RELEASE_TAG=$(gh release list --json tagName,isPrerelease -q '.[] | select(.isPrerelease) | .tagName' | head -n 1)
+          PRE_RELEASE_TAG=$(git tag --list '*-next*' --sort=-version:refname | head -n 1)
           echo "PRE_RELEASE_TAG=$PRE_RELEASE_TAG" >> $GITHUB_ENV
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Fetch Last Stable Release Tags (With Docs)
         id: stable_release_tags
