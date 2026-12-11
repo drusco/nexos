@@ -69,6 +69,10 @@ jobs:
         run: node scripts/sync-readme.mjs
         working-directory: docs
 
+      - name: Generate API docs
+        working-directory: docs
+        run: npx docusaurus build
+
       - name: Build and package docs
         working-directory: docs
         run: |
@@ -88,8 +92,6 @@ jobs:
           fi
 
       - name: Upload docs as release asset
-        uses: softprops/action-gh-release@v2
-        with:
-          files: docs/docs.tar.gz
-          tag_name: ${{ env.TAG_NAME }}
-          token: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload "$TAG_NAME" docs/docs.tar.gz --clobber
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
