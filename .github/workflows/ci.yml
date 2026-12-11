@@ -49,18 +49,10 @@ jobs:
       - semantic_release
     if: always()
 
-  build_docs:
-    name: Build Documentation
-    uses: ./.github/workflows/build-docs.yml
+  docs:
+    name: Docs
+    uses: ./.github/workflows/docs.yml
     secrets: inherit
     needs:
       - docs_check
     if: always() && (needs.docs_check.outputs.success == 'true' || needs.semantic_release.result == 'success')
-
-  publish_docs:
-    name: Publish Docs to GitHub Pages
-    uses: ./.github/workflows/publish-docs.yml
-    secrets: inherit
-    needs:
-      - build_docs
-    if: always() && needs.build_docs.result == 'success'

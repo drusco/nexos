@@ -1,0 +1,24 @@
+name: docs
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build_docs:
+    name: Build Documentation
+    uses: ./.github/workflows/build-docs.yml
+    secrets: inherit
+
+  publish_docs:
+    name: Publish Docs to GitHub Pages
+    uses: ./.github/workflows/publish-docs.yml
+    secrets: inherit
+    needs:
+      - build_docs
+    if: always() && needs.build_docs.result == 'success'
