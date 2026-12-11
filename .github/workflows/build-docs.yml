@@ -68,6 +68,10 @@ jobs:
           fi
           echo "IS_PRERELEASE=$IS_PRERELEASE" >> $GITHUB_ENV
 
+      - name: Sync README to docs index
+        run: node scripts/sync-readme.mjs
+        working-directory: docusaurus
+
       - name: Build and package docs
         working-directory: docusaurus
         run: |
