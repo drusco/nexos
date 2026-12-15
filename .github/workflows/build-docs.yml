@@ -66,10 +66,6 @@ jobs:
           fi
           echo "IS_PRERELEASE=$IS_PRERELEASE" >> $GITHUB_ENV
 
-      - name: Sync README to docs index
-        run: node scripts/sync-readme.mjs
-        working-directory: docs
-
       - name: Generate API docs
         working-directory: docs
         run: npx docusaurus build
