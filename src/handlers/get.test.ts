@@ -78,4 +78,24 @@ describe("Get Handler", () => {
     expect(result).not.toBeUndefined();
     expect(Nexo.isProxy(result)).toBe(true);
   });
+
+  it("forwards the receiver so getters see the proxy as `this`", () => {
+    const proto = {
+      get self() {
+        return this;
+      },
+    };
+    const target = Object.create(proto);
+    const nexo = new Nexo();
+    const proxy = nexo.create(target);
+
+    expect(proxy.self).toBe(proxy);
+  });
+
+  it("returns undefined for missing properties on a proxy with a target", () => {
+    const nexo = new Nexo();
+    const proxy = nexo.create({ a: 1 });
+
+    expect(Reflect.get(proxy, "missing")).toBeUndefined();
+  });
 });
