@@ -14,14 +14,19 @@ import isTraceable from "../utils/isTraceable.js";
  * but only if it is an object (traceable). Otherwise, a `ProxyError` is thrown to align with
  * JavaScript's Proxy invariants for constructor traps.
  *
- * If the proxied target is a traceable constructor function, it will be invoked using `Reflect.construct`.
- * Any errors during instantiation are caught and wrapped in a `ProxyError`.
+ * If the proxied target is a traceable constructor function, it is invoked via `Reflect.construct`,
+ * forwarding the `newTarget` so `new.target` and prototype wiring are correct. Any errors during
+ * instantiation are caught and wrapped in a `ProxyError`.
  *
  * If no override is applied and the target isn't directly traceable, a new proxy instance is returned.
  *
  */
 export default function construct(wrapper: nx.ProxyWrapper) {
-  return (target: nx.FunctionLike, args: unknown[] = []): object => {
+  return (
+    target: nx.FunctionLike,
+    args: unknown[] = [],
+    newTarget: nx.FunctionLike,
+  ): object => {
     const { proxy, manager, traceable } = wrapper;
     const deferred = createDeferred<nx.FunctionLike<[], object>>();
 
@@ -30,6 +35,7 @@ export default function construct(wrapper: nx.ProxyWrapper) {
       data: {
         target,
         args,
+        newTarget,
         result: deferred.promise,
       },
     }) as nx.ProxyConstructEvent;
@@ -54,7 +60,7 @@ export default function construct(wrapper: nx.ProxyWrapper) {
     if (traceable && typeof target === "function") {
       // return instance from the traceable constructor target
       try {
-        const result = Reflect.construct(target, args);
+        const result = Reflect.construct(target, args, newTarget);
         return resolveWith(deferred.resolve, result);
       } catch (error) {
         return rejectWith(

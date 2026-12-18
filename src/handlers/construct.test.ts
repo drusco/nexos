@@ -106,4 +106,24 @@ describe("Construct Handler", () => {
 
     expect(() => Reflect.construct(wrapper.proxy, [])).toThrow(ProxyError);
   });
+
+  it("forwards newTarget to Reflect.construct", () => {
+    let seenNewTarget: unknown;
+    class Base {
+      constructor() {
+        seenNewTarget = new.target;
+      }
+    }
+    class Derived extends Base {}
+
+    const wrapper = new ProxyWrapper(Base);
+    const result = Reflect.construct(
+      wrapper.proxy,
+      [],
+      Derived as unknown as nx.FunctionLike,
+    );
+
+    expect(result).toBeInstanceOf(Derived);
+    expect(seenNewTarget).toBe(Derived);
+  });
 });
