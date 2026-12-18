@@ -59,13 +59,16 @@ describe("DefineProperty Handler", () => {
         "proxy.defineProperty",
         (event: nx.ProxyDefinePropertyEvent) => {
           event.preventDefault();
-          return { value: 6 };
+          return { value: 6, configurable: true };
         },
       );
 
-      const result = Reflect.defineProperty(proxy, "foo", { value: 5 });
+      const result = Reflect.defineProperty(proxy, "foo", {
+        value: 5,
+        configurable: true,
+      });
 
-      expect(result).toBe(false);
+      expect(result).toBe(true);
       expect(proxy.foo).toBe(6);
     });
 
@@ -78,13 +81,16 @@ describe("DefineProperty Handler", () => {
         "proxy.defineProperty",
         (event: nx.ProxyDefinePropertyEvent) => {
           event.preventDefault();
-          return { value: 6 };
+          return { value: 6, configurable: true };
         },
       );
 
-      const result = Reflect.defineProperty(proxy, "foo", { value: 5 });
+      const result = Reflect.defineProperty(proxy, "foo", {
+        value: 5,
+        configurable: true,
+      });
 
-      expect(result).toBe(false);
+      expect(result).toBe(true);
       expect(proxy.foo).toBe(6);
     });
 

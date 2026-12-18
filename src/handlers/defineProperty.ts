@@ -53,7 +53,7 @@ export default function defineProperty(wrapper: nx.ProxyWrapper) {
         );
       }
 
-      return resolveWith(deferred.resolve, false);
+      return resolveWith(deferred.resolve, true);
     }
 
     // Define on the target or sandbox
