@@ -1,5 +1,4 @@
 import Nexo from "../Nexo.js";
-import ProxyError from "../utils/ProxyError.js";
 
 describe("DeleteProperty Handler", () => {
   it("emits a deleteProperty event with custom data", () => {
@@ -68,46 +67,69 @@ describe("DeleteProperty Handler", () => {
     expect(getResultFn()).toBe(false);
   });
 
-  it("throws an error if deletion is not possible on proxy with traceable target", () => {
+  it("returns false when deletion is not possible on a proxy with a traceable target", () => {
     const nexo = new Nexo();
     const target = { foo: false };
     const proxy = nexo.create(target);
 
     Object.defineProperty(proxy, "foo", { value: true, configurable: false });
 
-    expect(() => delete proxy.foo).toThrow(ProxyError);
+    expect(Reflect.deleteProperty(proxy, "foo")).toBe(false);
     expect(proxy.foo).toBe(true);
   });
 
-  it("throws an error if deletion is not possible on proxy without traceable target", () => {
+  it("returns false when deletion is not possible on a proxy without a traceable target", () => {
     const nexo = new Nexo();
     const proxy = nexo.create();
 
     Object.defineProperty(proxy, "foo", { value: true });
 
-    expect(() => delete proxy.foo).toThrow(ProxyError);
+    expect(Reflect.deleteProperty(proxy, "foo")).toBe(false);
     expect(proxy.foo).toBe(true);
   });
 
-  it("throws an error if deletion is not possible due to freezing", () => {
+  it("returns false when deletion is not possible due to freezing", () => {
     const nexo = new Nexo();
     const proxy = nexo.create();
 
     proxy.foo = true;
     Object.freeze(proxy);
 
-    expect(() => delete proxy.foo).toThrow(ProxyError);
+    expect(Reflect.deleteProperty(proxy, "foo")).toBe(false);
     expect(proxy.foo).toBe(true);
   });
 
-  it("throws an error if deletion is not possible due to sealing", () => {
+  it("returns false when deletion is not possible due to sealing", () => {
     const nexo = new Nexo();
     const proxy = nexo.create();
 
     proxy.foo = true;
     Object.seal(proxy);
 
-    expect(() => delete proxy.foo).toThrow(ProxyError);
+    expect(Reflect.deleteProperty(proxy, "foo")).toBe(false);
     expect(proxy.foo).toBe(true);
+  });
+
+  it("throws a TypeError in strict mode when deletion fails", () => {
+    const nexo = new Nexo();
+    const target = {};
+    Object.defineProperty(target, "foo", { value: 1, configurable: false });
+    const proxy = nexo.create(target);
+
+    const remove = new Function("p", '"use strict"; delete p.foo;');
+
+    expect(() => remove(proxy)).toThrow(TypeError);
+  });
+
+  it("returns false in sloppy mode when deletion fails", () => {
+    const nexo = new Nexo();
+    const target = {};
+    Object.defineProperty(target, "foo", { value: 1, configurable: false });
+    const proxy = nexo.create(target);
+
+    const remove = new Function("p", "return delete p.foo;");
+
+    expect(remove(proxy)).toBe(false);
+    expect(Reflect.get(target, "foo")).toBe(1);
   });
 });
