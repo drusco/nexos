@@ -1,27 +1,22 @@
 import ProxyEvent from "../events/ProxyEvent.js";
 import emitProxyEvent from "../utils/emitProxyEvent.js";
-import { createDeferred, rejectWith, resolveWith } from "../utils/deferred.js";
-import ProxyError from "../utils/ProxyError.js";
+import { createDeferred, resolveWith } from "../utils/deferred.js";
 
 /**
- * Creates a trap handler for the `ownKeys` operation on a proxy.
+ * Implements the `ownKeys` trap for a Proxy, intercepting key enumeration
+ * (`Object.keys`, `for...in`, `Reflect.ownKeys`, etc.).
  *
- * This trap is responsible for intercepting calls to `Reflect.ownKeys(proxy)`,
- * such as when using `Object.keys`, `Object.getOwnPropertyNames`, or `Object.freeze`.
+ * Emits a cancelable `"ownKeys"` event. When a listener calls
+ * `event.preventDefault()` and returns a list of strings/symbols, that list is
+ * returned instead of the target's own keys. In case of prevention, a listener
+ * may:
+ * - hide configurable own keys from enumeration,
+ * - add virtual keys (while the target is extensible),
+ * - reorder keys.
  *
- * The handler emits a `"proxy.ownKeys"` event, allowing listeners to override the result
- * by calling `event.preventDefault()` and returning a custom array of keys.
- *
- * - If the event is prevented and the returned value is not a valid array of strings or symbols,
- *   a `TypeError` is thrown.
- * - If the proxy uses a `sandbox`, the handler merges own keys from both `target` and `sandbox`,
- *   unless the `target` is non-extensible, in which case the `target`'s keys must match exactly.
- * - If no sandbox is used and no listener prevents the event, the default own keys of the target are returned.
- *
- * This trap ensures consistency between sandboxed keys and target keys, avoiding
- * invariant violations in non-extensible targets and preserving expected behavior
- * for consumers performing reflective operations.
- *
+ * Non-configurable keys cannot be hidden, and a non-extensible target requires
+ * the exact key list. The engine enforces these invariants and throws a
+ * `TypeError` for violations, so they are not re-validated here.
  */
 export default function ownKeys(wrapper: nx.ProxyWrapper) {
   return (target: object): nx.ObjectKey[] => {
@@ -39,25 +34,11 @@ export default function ownKeys(wrapper: nx.ProxyWrapper) {
     emitProxyEvent(wrapper, event);
 
     if (event.defaultPrevented) {
-      const returnValue = event.returnValue;
-      const returnIsArray = Array.isArray(returnValue);
-      const hasInvalidKey = (key: unknown) =>
-        typeof key !== "string" && typeof key !== "symbol";
-
-      if (!returnIsArray || returnValue.some(hasInvalidKey)) {
-        return rejectWith(
-          deferred.resolve,
-          new ProxyError(
-            `'ownKeys' on proxy returned an invalid value, it must be an array of strings or symbols.`,
-            proxy,
-          ),
-        );
-      }
-
-      return resolveWith(deferred.resolve, returnValue);
+      // Return the listener-supplied key list; the engine validates it.
+      return resolveWith(deferred.resolve, event.returnValue);
     }
 
-    // return the proxy target own keys
+    // Return the proxy target own keys.
     return resolveWith(deferred.resolve, Reflect.ownKeys(target));
   };
 }

@@ -1,23 +1,18 @@
 import ProxyEvent from "../events/ProxyEvent.js";
 import emitProxyEvent from "../utils/emitProxyEvent.js";
-import { createDeferred, rejectWith, resolveWith } from "../utils/deferred.js";
-import ProxyError from "../utils/ProxyError.js";
+import { createDeferred, resolveWith } from "../utils/deferred.js";
 
 /**
- * Proxy trap handler for the `has` operation (used by the `in` operator).
+ * Implements the `has` trap for a Proxy (the `in` operator).
  *
- * This function creates and emits a custom `ProxyHasEvent`, allowing listeners to
- * intercept and optionally override the result of the `in` check on a proxy object.
+ * Emits a cancelable `"has"` event. When a listener calls `event.preventDefault()`
+ * and returns a value, that value is returned (the engine coerces it to a boolean)
+ * instead of `Reflect.has(target, property)`. In case of prevention, a listener
+ * may report a configurable property as absent, or a virtual property as present.
  *
- * If the event is canceled (`event.preventDefault()`), the provided return value is
- * validated to ensure it's a boolean. If not, a `ProxyError` is thrown.
- *
- * If the event is not canceled, the check is forwarded to either the sandbox
- * or the original target using `Reflect.has`.
- *
- * Deferred resolution is used to allow async inspection of the result via the event's
- * `.data.result` promise.
- *
+ * A non-configurable own property cannot be reported as absent. The engine
+ * enforces this invariant and throws a `TypeError` for violations, so it is not
+ * re-validated here.
  */
 export default function has(wrapper: nx.ProxyWrapper) {
   return (target: object, property: nx.ObjectKey): boolean => {
@@ -36,12 +31,8 @@ export default function has(wrapper: nx.ProxyWrapper) {
     emitProxyEvent(wrapper, event);
 
     if (event.defaultPrevented) {
-      if (typeof event.returnValue !== "boolean") {
-        return rejectWith(
-          deferred.resolve,
-          new ProxyError(`'has' trap must return a boolean value`, proxy),
-        );
-      }
+      // Return the listener-supplied value; the engine coerces it to a boolean
+      // and enforces the non-configurable invariant.
       return resolveWith(deferred.resolve, event.returnValue);
     }
 

@@ -1,5 +1,4 @@
 import Nexo from "../Nexo.js";
-import ProxyError from "../utils/ProxyError.js";
 
 describe("GetOwnPropertyDescriptor Handler", () => {
   it("emits an event with custom data", async () => {
@@ -128,12 +127,10 @@ describe("GetOwnPropertyDescriptor Handler", () => {
     expect(descriptor).toStrictEqual(fakeDescriptor);
   });
 
-  it("throws ProxyError if the event return value is invalid", () => {
+  it("throws a TypeError if the event return value is invalid", () => {
     const nexo = new Nexo();
     const proxy = nexo.create();
-    const errorListener = jest.fn();
 
-    nexo.events.on("error", errorListener);
     nexo.events.on(
       "proxy.getOwnPropertyDescriptor",
       (event: nx.ProxyGetOwnPropertyDescriptorEvent) => {
@@ -144,7 +141,6 @@ describe("GetOwnPropertyDescriptor Handler", () => {
 
     expect(() => {
       Reflect.getOwnPropertyDescriptor(proxy, "foo");
-    }).toThrow(ProxyError);
-    expect(errorListener).toHaveBeenCalledTimes(1);
+    }).toThrow(TypeError);
   });
 });

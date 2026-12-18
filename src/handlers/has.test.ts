@@ -1,6 +1,5 @@
 import ProxyEvent from "../events/ProxyEvent.js";
 import Nexo from "../Nexo.js";
-import ProxyError from "../utils/ProxyError.js";
 
 describe("Has Handler", () => {
   it("emits an event with custom data", async () => {
@@ -46,17 +45,17 @@ describe("Has Handler", () => {
     expect(getResultFn()).toBe(true);
   });
 
-  it("throws an error when the return value is not a boolean", async () => {
+  it("coerces a non-boolean return value to a boolean", () => {
     const nexo = new Nexo();
     const proxy = nexo.create();
     const wrapper = Nexo.wrap(proxy);
 
     wrapper.events.on("proxy.has", (event: nx.ProxyHasEvent) => {
       event.preventDefault();
-      return "invalid" as unknown as boolean;
+      return "truthy" as unknown as boolean;
     });
 
-    expect(() => Reflect.has(proxy, "foo")).toThrow(ProxyError);
+    expect(Reflect.has(proxy, "foo")).toBe(true);
   });
 
   it("returns a boolean indiating whether the property exists in the target", () => {
