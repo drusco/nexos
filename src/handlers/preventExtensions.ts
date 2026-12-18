@@ -1,19 +1,14 @@
 import ProxyEvent from "../events/ProxyEvent.js";
 import emitProxyEvent from "../utils/emitProxyEvent.js";
-import { createDeferred, rejectWith, resolveWith } from "../utils/deferred.js";
-import ProxyError from "../utils/ProxyError.js";
+import { createDeferred, resolveWith } from "../utils/deferred.js";
 
 /**
- * Handles the `preventExtensions` trap for a proxy, emitting a cancelable event
- * to allow external listeners to intervene in the operation.
+ * Implements the `preventExtensions` trap for a Proxy.
  *
- * If the event is cancelled, the trap must return `false` or `undefined` to remain
- * compliant with JavaScript's proxy invariants.
- *
- * If a `sandbox` is defined, it will also be marked as non-extensible.
- *
- * Emits a `ProxyPreventExtensionsEvent` and resolves or rejects based on the result
- * and conformance with proxy invariants.
+ * Emits a cancelable `"preventExtensions"` event. When a listener calls
+ * `event.preventDefault()`, the operation is cancelled and the trap returns `false`
+ * (extensions were not prevented). Otherwise the trap returns
+ * `Reflect.preventExtensions(target)`.
  */
 export default function preventExtensions(wrapper: nx.ProxyWrapper) {
   return (target: object): boolean => {
@@ -31,19 +26,8 @@ export default function preventExtensions(wrapper: nx.ProxyWrapper) {
     emitProxyEvent(wrapper, event);
 
     if (event.defaultPrevented) {
-      const returnValue = event.returnValue || false;
-
-      if (returnValue !== false) {
-        return rejectWith(
-          deferred.resolve,
-          new ProxyError(
-            `'preventExtensions' trap must return false or undefined when cancelled`,
-            proxy,
-          ),
-        );
-      }
-
-      return resolveWith(deferred.resolve, returnValue);
+      // Cancel: report that extensions were not prevented.
+      return resolveWith(deferred.resolve, false);
     }
 
     return resolveWith(deferred.resolve, Reflect.preventExtensions(target));

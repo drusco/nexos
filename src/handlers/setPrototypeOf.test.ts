@@ -1,5 +1,4 @@
 import Nexo from "../Nexo.js";
-import ProxyError from "../utils/ProxyError.js";
 import ProxyEvent from "../events/ProxyEvent.js";
 
 describe("SetPrototypeOf Handler", () => {
@@ -62,7 +61,7 @@ describe("SetPrototypeOf Handler", () => {
 
     expect(() => {
       Reflect.setPrototypeOf(proxy, Array.prototype);
-    }).toThrow(ProxyError);
+    }).toThrow(TypeError);
 
     expect(Reflect.getPrototypeOf(proxy)).toBeNull();
   });
