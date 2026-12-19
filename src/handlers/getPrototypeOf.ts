@@ -1,16 +1,17 @@
 import ProxyEvent from "../events/ProxyEvent.js";
 import emitProxyEvent from "../utils/emitProxyEvent.js";
-import { createDeferred, rejectWith, resolveWith } from "../utils/deferred.js";
-import ProxyError from "../utils/ProxyError.js";
+import { createDeferred, resolveWith } from "../utils/deferred.js";
 
 /**
- * Proxy trap implementation for `getPrototypeOf`.
+ * Implements the `getPrototypeOf` trap for a Proxy.
  *
- * This trap intercepts calls to `Object.getPrototypeOf(proxy)` or operations
- * like `Reflect.getPrototypeOf(proxy)` and optionally emits a cancelable event
- * before returning the prototype. If the event is prevented, the handler validates
- * the returned value and uses it instead. Otherwise, it defaults to the prototype
- * of the sandbox or the original target object.
+ * Emits a cancelable `"getPrototypeOf"` event. When a listener calls
+ * `event.preventDefault()` and returns an object (or `null`), that value is returned
+ * instead of `Reflect.getPrototypeOf(target)`. In case of prevention, a listener may
+ * report a different prototype.
+ *
+ * The returned value must be an object or `null`; the engine enforces this and throws
+ * a `TypeError` for violations, so it is not re-validated here.
  */
 export default function getPrototypeOf(wrapper: nx.ProxyWrapper) {
   return (target: object): object => {
@@ -28,15 +29,7 @@ export default function getPrototypeOf(wrapper: nx.ProxyWrapper) {
     emitProxyEvent(wrapper, event);
 
     if (event.defaultPrevented) {
-      if (typeof event.returnValue !== "object") {
-        return rejectWith(
-          deferred.resolve,
-          new ProxyError(
-            `'getPrototypeOf' on proxy: trap returned neither object nor null`,
-            proxy,
-          ),
-        );
-      }
+      // Return the listener-supplied prototype; the engine validates it.
       return resolveWith(deferred.resolve, event.returnValue);
     }
 

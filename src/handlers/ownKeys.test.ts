@@ -1,5 +1,4 @@
 import Nexo from "../Nexo.js";
-import ProxyError from "../utils/ProxyError.js";
 
 describe("OwnKeys Handler", () => {
   it("returns the proxy target own keys", () => {
@@ -115,7 +114,7 @@ describe("OwnKeys Handler", () => {
     Nexo.wrap(proxyA).events.on("proxy.ownKeys", returnInvalid);
     Nexo.wrap(proxyB).events.on("proxy.ownKeys", returnInvalidArray);
 
-    expect(() => Reflect.ownKeys(proxyA)).toThrow(ProxyError);
-    expect(() => Reflect.ownKeys(proxyB)).toThrow(ProxyError);
+    expect(() => Reflect.ownKeys(proxyA)).toThrow(TypeError);
+    expect(() => Reflect.ownKeys(proxyB)).toThrow(TypeError);
   });
 });

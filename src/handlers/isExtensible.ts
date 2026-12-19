@@ -1,19 +1,13 @@
 import ProxyEvent from "../events/ProxyEvent.js";
 import emitProxyEvent from "../utils/emitProxyEvent.js";
-import { createDeferred, rejectWith, resolveWith } from "../utils/deferred.js";
-import ProxyError from "../utils/ProxyError.js";
+import { createDeferred, resolveWith } from "../utils/deferred.js";
 
 /**
- * Implements the `isExtensible` trap for a proxy handler.
+ * Implements the `isExtensible` trap for a Proxy.
  *
- * Emits a cancelable `ProxyIsExtensibleEvent` with a deferred result to allow
- * external interception and modification of the extensibility check.
- * If the event is prevented, the returned value is validated and used as the
- * final result. Type violations trigger a `ProxyError`.
- *
- * Falls back to `Reflect.isExtensible` on the sandbox or original target if
- * the event is not prevented. All outcomes resolve or reject the associated
- * deferred function to maintain consistency with other traps in the system.
+ * Emits a non-cancellable `"isExtensible"` event (observation only). The trap always
+ * returns `Reflect.isExtensible(target)`: the spec requires the result to match the
+ * target's extensibility, so a listener cannot override it.
  */
 export default function isExtensible(wrapper: nx.ProxyWrapper) {
   return (target: object): boolean => {
@@ -22,6 +16,7 @@ export default function isExtensible(wrapper: nx.ProxyWrapper) {
 
     const event = new ProxyEvent("isExtensible", {
       target: proxy,
+      cancelable: false,
       data: {
         target,
         result: deferred.promise,
@@ -29,39 +24,6 @@ export default function isExtensible(wrapper: nx.ProxyWrapper) {
     }) as nx.ProxyIsExtensibleEvent;
 
     emitProxyEvent(wrapper, event);
-
-    if (event.defaultPrevented) {
-      const { returnValue } = event;
-      const isExtensible = Reflect.isExtensible(target);
-
-      if (returnValue === undefined) {
-        return resolveWith(deferred.resolve, isExtensible);
-      }
-
-      if (typeof returnValue !== "boolean") {
-        return rejectWith(
-          deferred.resolve,
-          new ProxyError(
-            `'isExtensible' trap must return a boolean value`,
-            proxy,
-          ),
-        );
-      }
-
-      if (returnValue !== isExtensible) {
-        // ECMAScript invariants prohibit returning false
-        // when the actual target is extensible.
-        return rejectWith(
-          deferred.resolve,
-          new ProxyError(
-            `'isExtensible' trap result does not reflect extensibility of proxy target`,
-            proxy,
-          ),
-        );
-      }
-
-      return resolveWith(deferred.resolve, returnValue);
-    }
 
     return resolveWith(deferred.resolve, Reflect.isExtensible(target));
   };

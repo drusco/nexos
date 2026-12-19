@@ -8,6 +8,7 @@ describe("ProxyError", () => {
     const proxyError = new ProxyError(errorMessage, proxy);
 
     expect(proxyError).toBeInstanceOf(Error);
+    expect(proxyError).toBeInstanceOf(TypeError);
     expect(proxyError.message).toBe(errorMessage);
     expect(proxyError.target).toBe(proxy);
     expect(proxyError.name).toBe("ProxyError");

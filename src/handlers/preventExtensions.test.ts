@@ -1,5 +1,4 @@
 import Nexo from "../Nexo.js";
-import ProxyError from "../utils/ProxyError.js";
 
 describe("PreventExtensions Handler", () => {
   it("prevents extensions on the sandboxed proxies", () => {
@@ -66,7 +65,7 @@ describe("PreventExtensions Handler", () => {
     expect(Reflect.isExtensible(proxy)).toBe(true);
   });
 
-  it("throws if the return value is not false or undefined", () => {
+  it("returns false when prevented regardless of the listener return value", () => {
     const nexo = new Nexo();
     const proxy = nexo.create();
     const wrapper = Nexo.wrap(proxy);
@@ -78,7 +77,7 @@ describe("PreventExtensions Handler", () => {
 
     wrapper.events.on("proxy.preventExtensions", listener);
 
-    expect(() => Reflect.preventExtensions(proxy)).toThrow(ProxyError);
+    expect(Reflect.preventExtensions(proxy)).toBe(false);
     expect(Reflect.isExtensible(proxy)).toBe(true);
   });
 });

@@ -186,4 +186,62 @@ describe("ProxyWrapper", () => {
 
     expect(traps).toContain("get");
   });
+
+  it("does not re-emit the lock event when already locked", () => {
+    const { proxy } = new ProxyWrapper();
+    const wrapper = getProxyWrapper(proxy);
+    const manager = ProxyManager();
+    const emitter = manager.events.emit as jest.Mock;
+
+    wrapper.setManager(manager);
+    wrapper.lock();
+    wrapper.lock();
+
+    const lockCalls = emitter.mock.calls.filter(
+      ([name]) => name === "proxy.lock",
+    );
+
+    expect(lockCalls).toHaveLength(1);
+  });
+
+  it("emits a `proxy.unlock` event when the proxy is unlocked", () => {
+    const { proxy } = new ProxyWrapper();
+    const wrapper = getProxyWrapper(proxy);
+    const manager = ProxyManager();
+    const emitter = manager.events.emit as jest.Mock;
+
+    wrapper.setManager(manager);
+    wrapper.lock();
+    wrapper.unlock();
+
+    const [, event]: [string, nx.ProxyWrapperEvent] = emitter.mock.lastCall;
+
+    expect(emitter).toHaveBeenCalledWith("proxy.unlock", event);
+    expect(event).toBeInstanceOf(ProxyEvent);
+    expect(event.target).toBe(proxy);
+    expect(event.cancelable).toBe(false);
+    expect(event.data).toBe(wrapper);
+  });
+
+  it("does not recreate the proxy when setting the same target", () => {
+    const wrapper = new ProxyWrapper();
+    const target = [];
+
+    wrapper.setTarget(target);
+    const proxy = wrapper.proxy;
+
+    wrapper.setTarget(target);
+
+    expect(wrapper.proxy).toBe(proxy);
+    expect(wrapper.target).toBe(target);
+  });
+
+  it("ignores an empty id", () => {
+    const wrapper = new ProxyWrapper();
+    const originalId = wrapper.id;
+
+    wrapper.setId("");
+
+    expect(wrapper.id).toBe(originalId);
+  });
 });

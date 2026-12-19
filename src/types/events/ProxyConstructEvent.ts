@@ -8,6 +8,8 @@ declare global {
         readonly target: object;
         /** Arguments passed to the constructor. */
         readonly args: unknown[];
+        /** The constructor that was originally called. */
+        readonly newTarget: object;
         /** Resulting instance from the constructor. */
         readonly result: Promise<FunctionLike<[], object>>;
       };

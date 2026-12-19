@@ -133,4 +133,60 @@ describe("TraceableMap", () => {
     expect(() => map.set("foo", ref)).not.toThrow();
     expect(map.get("foo")).toBe(ref);
   });
+
+  it("works when FinalizationRegistry is unavailable", () => {
+    const original = globalThis.FinalizationRegistry;
+    (globalThis as { FinalizationRegistry?: unknown }).FinalizationRegistry =
+      undefined;
+
+    try {
+      const map = new TraceableMap<string, object>();
+      map.set("foo", new WeakRef({}));
+
+      expect(map.size).toBe(1);
+    } finally {
+      (globalThis as { FinalizationRegistry?: unknown }).FinalizationRegistry =
+        original;
+    }
+  });
+
+  it("removes an entry when the FinalizationRegistry callback fires", () => {
+    type Callback = (key: string) => void;
+    let captured: Callback | undefined;
+
+    class MockFinalizationRegistry {
+      constructor(callback: Callback) {
+        captured = callback;
+      }
+      register() {}
+      unregister() {}
+    }
+
+    const original = globalThis.FinalizationRegistry;
+    globalThis.FinalizationRegistry =
+      MockFinalizationRegistry as unknown as typeof FinalizationRegistry;
+
+    try {
+      const map = new TraceableMap<string, object>();
+      const deleteCallback = jest.fn();
+      map.events.on("delete", deleteCallback);
+
+      const target = {};
+      let dead = false;
+      const weakRef = {
+        deref: () => (dead ? undefined : target),
+      } as WeakRef<object>;
+
+      map.set("foo", weakRef);
+      expect(map.size).toBe(1);
+
+      dead = true;
+      captured?.("foo");
+
+      expect(map.size).toBe(0);
+      expect(deleteCallback).toHaveBeenCalledTimes(1);
+    } finally {
+      globalThis.FinalizationRegistry = original;
+    }
+  });
 });

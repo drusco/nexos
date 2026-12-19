@@ -1,5 +1,4 @@
 import Nexo from "../Nexo.js";
-import ProxyError from "../utils/ProxyError.js";
 
 describe("DefineProperty Handler", () => {
   describe("Event emission", () => {
@@ -59,13 +58,16 @@ describe("DefineProperty Handler", () => {
         "proxy.defineProperty",
         (event: nx.ProxyDefinePropertyEvent) => {
           event.preventDefault();
-          return { value: 6 };
+          return { value: 6, configurable: true };
         },
       );
 
-      const result = Reflect.defineProperty(proxy, "foo", { value: 5 });
+      const result = Reflect.defineProperty(proxy, "foo", {
+        value: 5,
+        configurable: true,
+      });
 
-      expect(result).toBe(false);
+      expect(result).toBe(true);
       expect(proxy.foo).toBe(6);
     });
 
@@ -78,17 +80,20 @@ describe("DefineProperty Handler", () => {
         "proxy.defineProperty",
         (event: nx.ProxyDefinePropertyEvent) => {
           event.preventDefault();
-          return { value: 6 };
+          return { value: 6, configurable: true };
         },
       );
 
-      const result = Reflect.defineProperty(proxy, "foo", { value: 5 });
+      const result = Reflect.defineProperty(proxy, "foo", {
+        value: 5,
+        configurable: true,
+      });
 
-      expect(result).toBe(false);
+      expect(result).toBe(true);
       expect(proxy.foo).toBe(6);
     });
 
-    it("throws when defining non-configurable or non-writable properties on the target", () => {
+    it("returns false when defining a non-configurable property on the target", () => {
       const nexo = new Nexo();
       const proxy = nexo.create(class {});
       const wrapper = Nexo.wrap(proxy);
@@ -105,11 +110,11 @@ describe("DefineProperty Handler", () => {
         },
       );
 
-      expect(() =>
+      expect(
         Reflect.defineProperty(proxy, "prototype", {
           value: Array.prototype,
         }),
-      ).toThrow();
+      ).toBe(false);
     });
   });
 
@@ -120,9 +125,7 @@ describe("DefineProperty Handler", () => {
 
       Object.freeze(proxy);
 
-      expect(() => Reflect.defineProperty(proxy, "foo", { value: 10 })).toThrow(
-        ProxyError,
-      );
+      expect(Reflect.defineProperty(proxy, "foo", { value: 10 })).toBe(false);
 
       expect(Object.isFrozen(proxy)).toBe(true);
     });
@@ -133,9 +136,7 @@ describe("DefineProperty Handler", () => {
 
       Object.seal(proxy);
 
-      expect(() => Reflect.defineProperty(proxy, "foo", { value: 20 })).toThrow(
-        ProxyError,
-      );
+      expect(Reflect.defineProperty(proxy, "foo", { value: 20 })).toBe(false);
 
       expect(Object.isSealed(proxy)).toBe(true);
     });
@@ -146,9 +147,7 @@ describe("DefineProperty Handler", () => {
 
       Object.preventExtensions(proxy);
 
-      expect(() => Reflect.defineProperty(proxy, "foo", { value: 30 })).toThrow(
-        ProxyError,
-      );
+      expect(Reflect.defineProperty(proxy, "foo", { value: 30 })).toBe(false);
 
       expect(Object.isExtensible(proxy)).toBe(false);
     });
@@ -176,16 +175,9 @@ describe("DefineProperty Handler", () => {
   });
 
   describe("Error scenarios", () => {
-    it("cannot redefine non-configurable and non-writable properties", () => {
+    it("returns false when redefining a non-configurable and non-writable property fails", () => {
       const nexo = new Nexo();
       const proxy = nexo.create();
-      const wrapper = Nexo.wrap(proxy);
-      const listener = jest.fn();
-
-      nexo.events.on("error", listener);
-      nexo.events.on("proxy.error", listener);
-      wrapper.events.on("error", listener);
-      wrapper.events.on("proxy.error", listener);
 
       Reflect.defineProperty(proxy, "foo", {
         value: true,
@@ -193,18 +185,14 @@ describe("DefineProperty Handler", () => {
         writable: false,
       });
 
-      expect(() =>
-        Reflect.defineProperty(proxy, "foo", { value: false }),
-      ).toThrow(ProxyError);
-
-      const [proxyError] = listener.mock.lastCall;
+      expect(Reflect.defineProperty(proxy, "foo", { value: false })).toBe(
+        false,
+      );
 
       expect(proxy.foo).toBe(true);
-      expect(listener).toHaveBeenCalledTimes(4);
-      expect(proxyError).toBeInstanceOf(ProxyError);
     });
 
-    it("throws error when redefining an existing property fails", () => {
+    it("throws a TypeError when redefining an existing property fails", () => {
       const nexo = new Nexo();
       const proxy = nexo.create({});
 
@@ -214,7 +202,7 @@ describe("DefineProperty Handler", () => {
         Object.defineProperty(proxy, "foo", {
           value: false,
         }),
-      ).toThrow(ProxyError);
+      ).toThrow(TypeError);
     });
   });
 

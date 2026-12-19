@@ -1,12 +1,19 @@
 import ProxyEvent from "../events/ProxyEvent.js";
 import emitProxyEvent from "../utils/emitProxyEvent.js";
-import { createDeferred, rejectWith, resolveWith } from "../utils/deferred.js";
-import ProxyError from "../utils/ProxyError.js";
+import { createDeferred, resolveWith } from "../utils/deferred.js";
 
 /**
- * Creates a `getOwnPropertyDescriptor` trap handler for a Proxy,
- * emitting a `ProxyEvent` that allows consumers to intercept or override
- * the behavior of property descriptor retrieval.
+ * Implements the `getOwnPropertyDescriptor` trap for a Proxy.
+ *
+ * Emits a cancelable `"getOwnPropertyDescriptor"` event. When a listener calls
+ * `event.preventDefault()` and returns a descriptor (or `undefined`), that value
+ * is returned instead of the target's own descriptor. In case of prevention, a
+ * listener may replace the descriptor, report an existing property as absent
+ * (`undefined`), or report a virtual property.
+ *
+ * The returned descriptor must remain compatible with the target's own property
+ * and the non-extensible rules. The engine enforces these invariants and throws
+ * a `TypeError` for violations, so they are not re-validated here.
  */
 export default function getOwnPropertyDescriptor(wrapper: nx.ProxyWrapper) {
   return (target: object, property: nx.ObjectKey): PropertyDescriptor => {
@@ -26,22 +33,11 @@ export default function getOwnPropertyDescriptor(wrapper: nx.ProxyWrapper) {
     emitProxyEvent(wrapper, event);
 
     if (event.defaultPrevented) {
-      const returnValue = event.returnValue;
-
-      if (
-        returnValue !== undefined &&
-        (returnValue === null || typeof returnValue !== "object")
-      ) {
-        return rejectWith(
-          deferred.resolve,
-          new ProxyError(
-            `'getOwnPropertyDescriptor' must return an object or undefined for property '${String(property)}'.`,
-            proxy,
-          ),
-        );
-      }
-
-      return resolveWith(deferred.resolve, returnValue || undefined);
+      // Return the listener-supplied descriptor (or undefined); the engine validates it.
+      return resolveWith(
+        deferred.resolve,
+        event.returnValue as PropertyDescriptor,
+      );
     }
 
     return resolveWith(deferred.resolve, descriptor);

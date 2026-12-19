@@ -1,27 +1,28 @@
 import ProxyEvent from "../events/ProxyEvent.js";
 import emitProxyEvent from "../utils/emitProxyEvent.js";
-import ProxyError from "../utils/ProxyError.js";
+import { createDeferred, rejectWith, resolveWith } from "../utils/deferred.js";
 import ProxyWrapper from "../utils/ProxyWrapper.js";
-import { createDeferred, resolveWith, rejectWith } from "../utils/deferred.js";
-import isTraceable from "../utils/isTraceable.js";
 
 /**
  * Creates a `construct` trap handler for a Proxy, enabling interception and custom handling
  * of object instantiation via the `new` keyword. This trap emits a `ProxyEvent` of type `"construct"`,
  * allowing listeners to override or observe constructor behavior.
  *
- * If the event is canceled using `event.preventDefault()`, the provided `returnValue` is used—
- * but only if it is an object (traceable). Otherwise, a `ProxyError` is thrown to align with
- * JavaScript's Proxy invariants for constructor traps.
+ * If the event is prevented, the listener's `returnValue` is returned. The engine enforces
+ * that it is an object and throws a `TypeError` otherwise.
  *
- * If the proxied target is a traceable constructor function, it will be invoked using `Reflect.construct`.
- * Any errors during instantiation are caught and wrapped in a `ProxyError`.
+ * If the proxied target is a traceable constructor function, it is invoked via
+ * `Reflect.construct`, forwarding the `newTarget`. If the constructor throws, the original
+ * error propagates unchanged (the result promise is rejected with it).
  *
  * If no override is applied and the target isn't directly traceable, a new proxy instance is returned.
- *
  */
 export default function construct(wrapper: nx.ProxyWrapper) {
-  return (target: nx.FunctionLike, args: unknown[] = []): object => {
+  return (
+    target: nx.FunctionLike,
+    args: unknown[],
+    newTarget: nx.FunctionLike,
+  ): object => {
     const { proxy, manager, traceable } = wrapper;
     const deferred = createDeferred<nx.FunctionLike<[], object>>();
 
@@ -30,6 +31,7 @@ export default function construct(wrapper: nx.ProxyWrapper) {
       data: {
         target,
         args,
+        newTarget,
         result: deferred.promise,
       },
     }) as nx.ProxyConstructEvent;
@@ -37,39 +39,28 @@ export default function construct(wrapper: nx.ProxyWrapper) {
     emitProxyEvent(wrapper, event);
 
     if (event.defaultPrevented) {
-      if (isTraceable(event.returnValue)) {
-        // return value from the prevented event
-        const returnValue = event.returnValue;
-        return resolveWith(deferred.resolve, returnValue);
-      }
-      return rejectWith(
-        deferred.resolve,
-        new ProxyError(
-          'Cannot return non-object on "construct" proxy trap',
-          proxy,
-        ),
-      );
+      // Return the listener-supplied value; the engine enforces it is an object.
+      return resolveWith(deferred.resolve, event.returnValue);
     }
 
     if (traceable && typeof target === "function") {
-      // return instance from the traceable constructor target
+      // Return the instance from the traceable constructor target.
       try {
-        const result = Reflect.construct(target, args);
+        const result = Reflect.construct(target, args, newTarget);
         return resolveWith(deferred.resolve, result);
       } catch (error) {
-        return rejectWith(
-          deferred.resolve,
-          new ProxyError(error.message, proxy),
-        );
+        // Propagate the constructor's own error unchanged, but still reject
+        // the event's result promise.
+        return rejectWith(deferred.resolve, error);
       }
     }
 
-    // create a new managed proxy
+    // Create a new managed proxy.
     if (manager) {
       return resolveWith(deferred.resolve, manager.create());
     }
 
-    // create a new unmanaged proxy
+    // Create a new unmanaged proxy.
     return resolveWith(deferred.resolve, new ProxyWrapper().proxy);
   };
 }

@@ -183,5 +183,24 @@ describe("EventEmitter", () => {
 
       expect(testEvent.returnValue).toBeUndefined();
     });
+
+    it("should re-emit error-like arguments from other events asynchronously", async () => {
+      const oops = new Error("oops");
+      const customErrorListener = jest.fn();
+      const errorListener = jest.fn();
+
+      emitter.on("customError", customErrorListener);
+      emitter.on("error", errorListener);
+
+      await emitter.emitAsync("customError", oops);
+
+      const [customError]: [Error] = customErrorListener.mock.lastCall;
+      const [error]: [Error] = errorListener.mock.lastCall;
+
+      expect(customErrorListener).toHaveBeenCalledTimes(1);
+      expect(errorListener).toHaveBeenCalledTimes(1);
+      expect(customError).toBe(oops);
+      expect(error).toBe(oops);
+    });
   });
 });

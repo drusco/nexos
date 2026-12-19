@@ -1,7 +1,6 @@
 import ProxyEvent from "../events/ProxyEvent.js";
 import emitProxyEvent from "../utils/emitProxyEvent.js";
-import ProxyError from "../utils/ProxyError.js";
-import { createDeferred, rejectWith, resolveWith } from "../utils/deferred.js";
+import { createDeferred, resolveWith } from "../utils/deferred.js";
 
 /**
  * Implements the `deleteProperty` trap for a Proxy, allowing interception of property deletions.
@@ -9,13 +8,10 @@ import { createDeferred, rejectWith, resolveWith } from "../utils/deferred.js";
  * Emits a cancelable `"deleteProperty"` event to provide hooks for external control or monitoring.
  * If the event is prevented, deletion is skipped and returns `false`.
  *
- * Enforces object invariants by checking whether the target or sandbox is frozen or sealed,
- * and throws a `ProxyError` if a non-configurable property is attempted to be deleted.
- *
- * Deletes the property first from the sandbox (if defined), then from the target itself.
- * If deletion fails at any point, a `ProxyError` is returned via the deferred handler.
+ * Otherwise the deletion is forwarded to `Reflect.deleteProperty` and its boolean result is
+ * returned. Returning `false` (e.g. for a non-configurable, frozen, or sealed property) lets
+ * the engine throw a `TypeError` only in strict mode; in sloppy mode it silently fails.
  */
-
 export default function deleteProperty(wrapper: nx.ProxyWrapper) {
   return (target: object, property: nx.ObjectKey): boolean => {
     const { proxy } = wrapper;
@@ -37,18 +33,10 @@ export default function deleteProperty(wrapper: nx.ProxyWrapper) {
       return resolveWith(deferred.resolve, false);
     }
 
-    // Try deleting property from traceable object target
-    if (!Reflect.deleteProperty(target, property)) {
-      return rejectWith(
-        deferred.resolve,
-        new ProxyError(
-          `Cannot delete property '${String(property)}' from proxy target`,
-          proxy,
-        ),
-      );
-    }
-
-    // Property is no longer in the target object
-    return resolveWith(deferred.resolve, true);
+    // Forward the deletion and return its boolean result.
+    return resolveWith(
+      deferred.resolve,
+      Reflect.deleteProperty(target, property),
+    );
   };
 }

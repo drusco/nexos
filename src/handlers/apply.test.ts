@@ -1,4 +1,3 @@
-import ProxyError from "../utils/ProxyError.js";
 import ProxyEvent from "../events/ProxyEvent.js";
 import isProxy from "../utils/isProxy.js";
 import ProxyManager from "./__mocks__/ProxyManager.js";
@@ -76,7 +75,7 @@ describe("Apply Handler", () => {
     expect(result).toBe(5);
   });
 
-  it("throws a ProxyError if the function target throws and emits error events", async () => {
+  it("propagates the original function error", async () => {
     const target = () => {
       throw new Error("boom");
     };
@@ -84,23 +83,32 @@ describe("Apply Handler", () => {
     const wrapper = new ProxyWrapper(target);
     wrapper.setManager(manager);
 
-    const errorListener = jest.fn();
     const applyListener = jest.fn();
 
     wrapper.events.on("proxy.apply", applyListener);
-    wrapper.events.on("proxy.error", errorListener);
 
-    expect(() => wrapper.proxy()).toThrow(ProxyError);
+    expect(() => wrapper.proxy()).toThrow("boom");
 
     const [event]: [nx.ProxyApplyEvent] = applyListener.mock.lastCall;
-    const [error]: [nx.ProxyError] = errorListener.mock.lastCall;
-
     const getResult = await event.data.result;
 
-    expect(() => getResult()).toThrow(ProxyError);
+    expect(() => getResult()).toThrow("boom");
     expect(applyListener).toHaveBeenCalledTimes(1);
-    expect(errorListener).toHaveBeenCalledTimes(1);
-    expect(manager.events.emit).toHaveBeenCalledWith("proxy.apply", event);
-    expect(manager.events.emit).toHaveBeenCalledWith("proxy.error", error);
+  });
+
+  it("forwards thisArg and args to the target function", () => {
+    const context = { factor: 10 };
+    const target = function (
+      this: { factor: number },
+      a: number,
+      b: number,
+    ): number {
+      return this.factor * (a + b);
+    };
+    const wrapper = new ProxyWrapper(target);
+
+    const result = Reflect.apply(wrapper.proxy, context, [2, 3]);
+
+    expect(result).toBe(50);
   });
 });

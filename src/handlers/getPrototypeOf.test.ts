@@ -1,6 +1,5 @@
 import Nexo from "../Nexo.js";
 import ProxyEvent from "../events/ProxyEvent.js";
-import ProxyError from "../utils/ProxyError.js";
 
 describe("GetPrototypeOf Handler", () => {
   it("emits an event with custom data", async () => {
@@ -45,26 +44,20 @@ describe("GetPrototypeOf Handler", () => {
     expect(getResultFn()).toBe(Array.prototype);
   });
 
-  it("throws when the returned prototype is not an object or null", () => {
+  it("throws a TypeError when the returned prototype is not an object or null", () => {
     const nexo = new Nexo();
     const proxy = nexo.create();
     const wrapper = Nexo.wrap(proxy);
-    const errorListener = jest.fn();
 
-    const listener = jest.fn((event: nx.ProxyGetPrototypeOfEvent) => {
-      event.preventDefault();
-      return "invalid" as unknown as object;
-    });
+    wrapper.events.on(
+      "proxy.getPrototypeOf",
+      (event: nx.ProxyGetPrototypeOfEvent) => {
+        event.preventDefault();
+        return "invalid" as unknown as object;
+      },
+    );
 
-    nexo.events.on("error", errorListener);
-    wrapper.events.on("proxy.getPrototypeOf", listener);
-
-    expect(() => Object.getPrototypeOf(proxy)).toThrow(ProxyError);
-
-    const [event]: [nx.ProxyGetPrototypeOfEvent] = listener.mock.lastCall;
-
-    expect(event.returnValue).toBe("invalid");
-    expect(errorListener).toHaveBeenCalledTimes(1);
+    expect(() => Object.getPrototypeOf(proxy)).toThrow(TypeError);
   });
 
   it("returns the traceable target prototype", () => {
