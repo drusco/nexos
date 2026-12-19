@@ -20,8 +20,8 @@ import ProxyWrapper from "../utils/ProxyWrapper.js";
 export default function apply(wrapper: nx.ProxyWrapper) {
   return (
     target: nx.FunctionLike,
-    thisArg: unknown = undefined,
-    args: unknown[] = [],
+    thisArg: unknown,
+    args: unknown[],
   ): unknown => {
     const { proxy, manager, traceable } = wrapper;
     const deferred = createDeferred<nx.FunctionLike>();

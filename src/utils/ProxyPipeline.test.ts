@@ -323,4 +323,23 @@ describe("ProxyPipeline", () => {
 
     await expect(trap({}, "property", {})).resolves.toBe("VALUE");
   });
+
+  it("prepends middleware with a name", () => {
+    const pipe = new ProxyPipeline();
+    const order: string[] = [];
+
+    pipe.use((_, next) => {
+      order.push("second");
+      return next();
+    });
+    pipe.prepend("first", (_, next) => {
+      order.push("first");
+      return next();
+    });
+
+    const trap = pipe.wrap({})("get", () => () => "value");
+    trap({}, "property", {});
+
+    expect(order).toEqual(["first", "second"]);
+  });
 });

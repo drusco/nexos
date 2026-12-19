@@ -95,4 +95,20 @@ describe("Apply Handler", () => {
     expect(() => getResult()).toThrow("boom");
     expect(applyListener).toHaveBeenCalledTimes(1);
   });
+
+  it("forwards thisArg and args to the target function", () => {
+    const context = { factor: 10 };
+    const target = function (
+      this: { factor: number },
+      a: number,
+      b: number,
+    ): number {
+      return this.factor * (a + b);
+    };
+    const wrapper = new ProxyWrapper(target);
+
+    const result = Reflect.apply(wrapper.proxy, context, [2, 3]);
+
+    expect(result).toBe(50);
+  });
 });

@@ -141,4 +141,21 @@ describe("SetPrototypeOf Handler", () => {
     expect(result).toBe(true);
     expect(Reflect.getPrototypeOf(proxy)).toBe(proto);
   });
+
+  it("returns false when prevented without a replacement prototype", () => {
+    const nexo = new Nexo();
+    const proxy = nexo.create();
+
+    nexo.events.on(
+      "proxy.setPrototypeOf",
+      (event: nx.ProxySetPrototypeOfEvent) => {
+        event.preventDefault();
+      },
+    );
+
+    const result = Reflect.setPrototypeOf(proxy, Array.prototype);
+
+    expect(result).toBe(false);
+    expect(Reflect.getPrototypeOf(proxy)).toBeNull();
+  });
 });

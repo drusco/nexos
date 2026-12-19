@@ -20,7 +20,7 @@ import ProxyWrapper from "../utils/ProxyWrapper.js";
 export default function construct(wrapper: nx.ProxyWrapper) {
   return (
     target: nx.FunctionLike,
-    args: unknown[] = [],
+    args: unknown[],
     newTarget: nx.FunctionLike,
   ): object => {
     const { proxy, manager, traceable } = wrapper;
