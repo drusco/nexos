@@ -11,6 +11,7 @@ jobs:
   check:
     runs-on: ubuntu-latest
     permissions:
+      contents: write
       id-token: write
     outputs:
       success: ${{ steps.set_success.outputs.success }}
@@ -43,10 +44,17 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          set +e
+          output=$(npx semantic-release --dry-run 2>&1)
+          rc=$?
           set -e
-          output=$(npx semantic-release --dry-run || echo "")
 
           echo "$output"
+
+          if [[ $rc -ne 0 ]]; then
+            echo "::error::semantic-release --dry-run failed with exit code $rc (see output above)"
+            exit $rc
+          fi
 
           # Extract next version safely
           next_version=$(echo "$output" | grep -oP '(?<=next release version is )[^ ]+' || echo "")
