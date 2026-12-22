@@ -1,5 +1,4 @@
 import isProxy from "../utils/isProxy.js";
-import ProxyError from "../utils/ProxyError.js";
 import ProxyWrapper from "../utils/ProxyWrapper.js";
 import ProxyManager from "./__mocks__/ProxyManager.js";
 
@@ -71,32 +70,20 @@ describe("Construct Handler", () => {
     expect(result).toBe(expectedResult);
   });
 
-  it("throws ProxyError if the overridden result is not an object", () => {
+  it("throws a TypeError if the overridden result is not an object", () => {
     const wrapper = new ProxyWrapper();
 
     wrapper.setManager(manager);
 
-    const errorListener = jest.fn();
-    const listener = jest.fn((event) => {
+    wrapper.events.on("proxy.construct", (event) => {
       event.preventDefault();
       return "invalid" as null;
     });
 
-    wrapper.events.on("proxy.construct", listener);
-    wrapper.events.on("proxy.error", errorListener);
-
-    expect(() => Reflect.construct(wrapper.proxy, [])).toThrow(ProxyError);
-
-    const [event]: [nx.ProxyConstructEvent] = listener.mock.lastCall;
-    const [error]: [nx.ProxyError] = errorListener.mock.lastCall;
-
-    expect(listener).toHaveBeenCalledTimes(1);
-    expect(errorListener).toHaveBeenCalledTimes(1);
-    expect(manager.events.emit).toHaveBeenCalledWith("proxy.construct", event);
-    expect(manager.events.emit).toHaveBeenCalledWith("proxy.error", error);
+    expect(() => Reflect.construct(wrapper.proxy, [])).toThrow(TypeError);
   });
 
-  it("throws ProxyError if the original constructor throws", () => {
+  it("propagates the original constructor error", () => {
     class ExplodingClass {
       constructor() {
         throw new Error("boom");
@@ -104,6 +91,26 @@ describe("Construct Handler", () => {
     }
     const wrapper = new ProxyWrapper(ExplodingClass);
 
-    expect(() => Reflect.construct(wrapper.proxy, [])).toThrow(ProxyError);
+    expect(() => Reflect.construct(wrapper.proxy, [])).toThrow("boom");
+  });
+
+  it("forwards newTarget to Reflect.construct", () => {
+    let seenNewTarget: unknown;
+    class Base {
+      constructor() {
+        seenNewTarget = new.target;
+      }
+    }
+    class Derived extends Base {}
+
+    const wrapper = new ProxyWrapper(Base);
+    const result = Reflect.construct(
+      wrapper.proxy,
+      [],
+      Derived as unknown as nx.FunctionLike,
+    );
+
+    expect(result).toBeInstanceOf(Derived);
+    expect(seenNewTarget).toBe(Derived);
   });
 });

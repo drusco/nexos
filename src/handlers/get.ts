@@ -9,14 +9,23 @@ import ProxyWrapper from "../utils/ProxyWrapper.js";
  * Emits a cancelable `"get"` event to allow listeners to modify or override the result.
  * If the event is prevented, the resolved `returnValue` is returned instead.
  *
- * When no sandbox is defined, property access is delegated directly to the target.
- * If a sandbox exists, it is checked first for the property before falling back to a fallback proxy creation.
+ * For proxies with a real (traceable) target, property access follows the standard
+ * Proxy `get` behavior: `Reflect.get(target, property, receiver)` is used, returning
+ * `undefined` for missing properties and forwarding the `receiver` so getters see the
+ * proxy as `this`.
+ *
+ * For sandboxed proxies (no target), an existing value is returned; otherwise a new
+ * sub-proxy is lazily created.
  *
  * Ensures all outcomes are funneled through a deferred promise resolution for consistency.
  */
 export default function get(wrapper: nx.ProxyWrapper) {
-  return (target: object, property: nx.ObjectKey): unknown => {
-    const { proxy, manager } = wrapper;
+  return (
+    target: object,
+    property: nx.ObjectKey,
+    receiver: unknown,
+  ): unknown => {
+    const { proxy, manager, traceable } = wrapper;
     const deferred = createDeferred<nx.FunctionLike<[], unknown>>();
 
     const event = new ProxyEvent("get", {
@@ -24,6 +33,7 @@ export default function get(wrapper: nx.ProxyWrapper) {
       data: {
         target,
         property,
+        receiver,
         result: deferred.promise,
       },
     }) as nx.ProxyGetEvent;
@@ -34,17 +44,28 @@ export default function get(wrapper: nx.ProxyWrapper) {
       return resolveWith(deferred.resolve, event.returnValue);
     }
 
-    if (Reflect.has(target, property)) {
-      // return existing value on the target or sandbox
-      return resolveWith(deferred.resolve, Reflect.get(target, property));
+    // Real targets follow the standard Proxy `get` default (undefined when missing).
+    if (traceable) {
+      return resolveWith(
+        deferred.resolve,
+        Reflect.get(target, property, receiver),
+      );
     }
 
-    // create a new managed proxy
+    // Sandbox: return the existing value, else lazily create a sub-proxy.
+    if (Reflect.has(target, property)) {
+      return resolveWith(
+        deferred.resolve,
+        Reflect.get(target, property, receiver),
+      );
+    }
+
+    // Create a new managed proxy.
     if (manager) {
       return resolveWith(deferred.resolve, manager.create());
     }
 
-    // create a new unmanaged proxy
+    // Create a new unmanaged proxy.
     return resolveWith(deferred.resolve, new ProxyWrapper().proxy);
   };
 }

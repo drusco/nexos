@@ -1,27 +1,17 @@
 import ProxyEvent from "../events/ProxyEvent.js";
 import emitProxyEvent from "../utils/emitProxyEvent.js";
-import ProxyError from "../utils/ProxyError.js";
-import { createDeferred, rejectWith, resolveWith } from "../utils/deferred.js";
+import { createDeferred, resolveWith } from "../utils/deferred.js";
 
 /**
- * setPrototypeOf handler for proxies.
+ * Implements the `setPrototypeOf` trap for a Proxy.
  *
- * Intercepts attempts to change the prototype of a proxy-wrapped object and
- * dispatches a cancellable "proxy.setPrototypeOf" event. Listeners can override
- * the prototype being set or prevent the operation entirely.
+ * Emits a cancelable `"setPrototypeOf"` event. When a listener calls
+ * `event.preventDefault()` and returns a prototype (object or `null`), that value
+ * replaces the prototype being set. In case of prevention, a listener may set a
+ * different prototype.
  *
- * The handler ensures the following:
- * - If the target is non-extensible, the prototype must remain unchanged.
- * - If the prototype set (or returned by a listener) is not an object or null,
- *   the operation is rejected with a ProxyError.
- * - The prototype is applied to both the real target and sandbox.
- *
- * Events:
- * - The dispatched event contains a promise `result`, which resolves with the
- *   outcome of the operation.
- * - Listeners may call `preventDefault()` and return a custom prototype.
- *
- * This supports complex metaprogramming behaviors and runtime policy enforcement.
+ * The prototype must be an object or `null`; `Reflect.setPrototypeOf` (and the engine)
+ * throw a `TypeError` otherwise, so it is not re-validated here.
  */
 export default function setPrototypeOf(wrapper: nx.ProxyWrapper) {
   return (target: object, prototype: object): boolean => {
@@ -48,20 +38,9 @@ export default function setPrototypeOf(wrapper: nx.ProxyWrapper) {
       return resolveWith(deferred.resolve, false);
     }
 
-    // Throw an error when the prototype is not an object or null
-    if (typeof finalPrototype !== "object") {
-      return rejectWith(
-        deferred.resolve,
-        new ProxyError(
-          "Cannot set the new prototype because it is not an object or null",
-          proxy,
-        ),
-      );
-    }
-
     return resolveWith(
       deferred.resolve,
-      Reflect.setPrototypeOf(target, finalPrototype),
+      Reflect.setPrototypeOf(target, finalPrototype as object | null),
     );
   };
 }

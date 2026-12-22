@@ -2,10 +2,11 @@
  * @noInheritDoc
  * Represents an error that occurs during a proxy operation.
  *
- * Extends the built-in `Error` class by adding a `target` property,
- * which references the object associated with the error.
+ * Extends the built-in `TypeError` class (as required by the ECMAScript Proxy
+ * spec for invariant violations) and adds a `target` property referencing the
+ * object associated with the error.
  */
-class ProxyError extends Error implements nx.ProxyError {
+class ProxyError extends TypeError implements nx.ProxyError {
   readonly name = "ProxyError";
 
   /** The object associated with this error. */

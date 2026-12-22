@@ -8,6 +8,8 @@ declare global {
         readonly target: object;
         /** Property key being accessed. */
         readonly property: ObjectKey;
+        /** The `this` value for getters (the proxy or an inheriting object). */
+        readonly receiver: unknown;
         /** Retrieved value. */
         readonly result: Promise<FunctionLike<[], unknown>>;
       };

@@ -1,7 +1,6 @@
 import ProxyEvent from "../events/ProxyEvent.js";
 import emitProxyEvent from "../utils/emitProxyEvent.js";
-import ProxyError from "../utils/ProxyError.js";
-import { createDeferred, resolveWith, rejectWith } from "../utils/deferred.js";
+import { createDeferred, resolveWith } from "../utils/deferred.js";
 
 /**
  * Trap for handling `defineProperty` operations on the proxy.
@@ -10,11 +9,9 @@ import { createDeferred, resolveWith, rejectWith } from "../utils/deferred.js";
  * - Prevent the property from being defined by calling `event.preventDefault()`
  * - Replace the property descriptor by returning a new one from the listener
  *
- * If not prevented, the descriptor is applied to the internal target or sandbox.
- * The trap respects standard JavaScript invariants (e.g., non-extensibility, frozen objects).
- *
- * The resolved result reflects the actual JS engine behavior (true/false),
- * while the event provides a `data.result` promise representing the expected outcome.
+ * If not prevented, the descriptor is applied to the internal target or sandbox via
+ * `Reflect.defineProperty` and its boolean result is returned. The engine enforces
+ * the standard JavaScript invariants (e.g. non-extensibility, frozen objects).
  */
 export default function defineProperty(wrapper: nx.ProxyWrapper) {
   return (
@@ -37,35 +34,22 @@ export default function defineProperty(wrapper: nx.ProxyWrapper) {
 
     emitProxyEvent(wrapper, event);
 
-    // If event prevented, try to define with event.returnValue or return false
+    // If prevented, define with the listener-supplied descriptor (or cancel).
     if (event.defaultPrevented) {
       if (!event.returnValue) {
         return resolveWith(deferred.resolve, false);
       }
 
-      if (!Reflect.defineProperty(target, property, event.returnValue)) {
-        return rejectWith(
-          deferred.resolve,
-          new ProxyError(
-            `Cannot define property '${String(property)}' on proxy target`,
-            proxy,
-          ),
-        );
-      }
-
-      return resolveWith(deferred.resolve, false);
+      return resolveWith(
+        deferred.resolve,
+        Reflect.defineProperty(target, property, event.returnValue),
+      );
     }
 
-    // Define on the target or sandbox
-    try {
-      if (!Reflect.defineProperty(target, property, descriptor)) {
-        throw TypeError(
-          `Cannot define property '${String(property)}' on proxy target`,
-        );
-      }
-      return resolveWith(deferred.resolve, true);
-    } catch (error) {
-      return rejectWith(deferred.resolve, new ProxyError(error.message, proxy));
-    }
+    // Define on the target or sandbox.
+    return resolveWith(
+      deferred.resolve,
+      Reflect.defineProperty(target, property, descriptor),
+    );
   };
 }

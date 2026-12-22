@@ -1,7 +1,6 @@
 import ProxyEvent from "../events/ProxyEvent.js";
 import emitProxyEvent from "../utils/emitProxyEvent.js";
-import ProxyError from "../utils/ProxyError.js";
-import { createDeferred, rejectWith, resolveWith } from "../utils/deferred.js";
+import { createDeferred, resolveWith } from "../utils/deferred.js";
 
 /**
  * Trap for handling `set` operations on the proxy.
@@ -14,13 +13,17 @@ import { createDeferred, rejectWith, resolveWith } from "../utils/deferred.js";
  * If not prevented, the assignment proceeds on either the sandbox or
  * the original target, following standard JavaScript semantics.
  *
- * Errors are wrapped in a `ProxyError` to provide consistent error handling
- * throughout the proxy system.
- *
- * The final resolved result reflects the behavior of `Reflect.set`.
+ * The trap forwards the `receiver` to `Reflect.set` and returns its boolean
+ * result. Returning `false` lets the engine throw a `TypeError` only in strict
+ * mode (matching the Proxy spec); in sloppy mode the assignment silently fails.
  */
 export default function set(wrapper: nx.ProxyWrapper) {
-  return (target: object, property: nx.ObjectKey, value: unknown): boolean => {
+  return (
+    target: object,
+    property: nx.ObjectKey,
+    value: unknown,
+    receiver: unknown,
+  ): boolean => {
     const { proxy } = wrapper;
     const deferred = createDeferred<nx.FunctionLike<[], boolean>>();
     let finalValue = value;
@@ -31,6 +34,7 @@ export default function set(wrapper: nx.ProxyWrapper) {
         target,
         property,
         value,
+        receiver,
         result: deferred.promise,
       },
     }) as nx.ProxySetEvent;
@@ -41,16 +45,9 @@ export default function set(wrapper: nx.ProxyWrapper) {
       finalValue = event.returnValue;
     }
 
-    if (!Reflect.set(target, property, finalValue)) {
-      return rejectWith(
-        deferred.resolve,
-        new ProxyError(
-          `Cannot set property '${String(property)}' on the target`,
-          proxy,
-        ),
-      );
-    }
-
-    return resolveWith(deferred.resolve, true);
+    return resolveWith(
+      deferred.resolve,
+      Reflect.set(target, property, finalValue, receiver),
+    );
   };
 }

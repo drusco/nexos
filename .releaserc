@@ -14,15 +14,9 @@
     [
       "@semantic-release/npm",
       {
-        "npmPublish": true,
-        "tag": "next"
+        "npmPublish": true
       }
     ],
-    [
-      "@semantic-release/github",
-      {
-        "prerelease": "${branch.prerelease}"
-      }
-    ]
+    "@semantic-release/github"
   ]
 }
