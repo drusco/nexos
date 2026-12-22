@@ -19,9 +19,10 @@ import ProxyWrapper from "../utils/ProxyWrapper.js";
  */
 export default function construct(wrapper: nx.ProxyWrapper) {
   return (
-    target: nx.FunctionLike,
+    target: object,
     args: unknown[],
-    newTarget: nx.FunctionLike,
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-function-type
+    newTarget: Function,
   ): object => {
     const { proxy, manager, traceable } = wrapper;
     const deferred = createDeferred<nx.FunctionLike<[], object>>();

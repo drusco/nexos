@@ -15,8 +15,10 @@ describe("ProxyPipeline", () => {
       // access the custom context
       expect(ctx).toBe(context);
       // return the real trap function
-      return (target: nx.FunctionLike, _this, args) => {
-        Reflect.apply(target, _this, args);
+      return (target: object, _this, args) => {
+        if (typeof target === "function") {
+          Reflect.apply(target, _this, args);
+        }
       };
     });
 
@@ -235,7 +237,9 @@ describe("ProxyPipeline", () => {
   it("lets middleware short-circuit with a value", () => {
     const pipe = new ProxyPipeline();
 
-    pipe.use((): ReturnType<ProxyHandler<object>["get"]> => "cached");
+    pipe.use(
+      (): ReturnType<NonNullable<ProxyHandler<object>["get"]>> => "cached",
+    );
 
     const trap = pipe.wrap({})("get", () => () => "value");
 
@@ -246,7 +250,9 @@ describe("ProxyPipeline", () => {
     const pipe = new ProxyPipeline();
 
     pipe.use((_, next) =>
-      (next() as ReturnType<ProxyHandler<object>["get"]>).toUpperCase(),
+      (
+        next() as ReturnType<NonNullable<ProxyHandler<object>["get"]>>
+      ).toUpperCase(),
     );
 
     const trap = pipe.wrap({})("get", () => () => "value");
@@ -258,7 +264,7 @@ describe("ProxyPipeline", () => {
     const pipe = new ProxyPipeline();
 
     pipe.use((_, next) =>
-      next("supplied" as ReturnType<ProxyHandler<object>["get"]>),
+      next("supplied" as ReturnType<NonNullable<ProxyHandler<object>["get"]>>),
     );
 
     const trap = pipe.wrap({})("get", () => () => "value");
@@ -270,7 +276,7 @@ describe("ProxyPipeline", () => {
     const pipe = new ProxyPipeline();
     const calls: string[] = [];
 
-    pipe.use((): ReturnType<ProxyHandler<object>["get"]> => {
+    pipe.use((): ReturnType<NonNullable<ProxyHandler<object>["get"]>> => {
       calls.push("first");
       return "short";
     });
@@ -303,7 +309,7 @@ describe("ProxyPipeline", () => {
 
     pipe.use(async () => {
       await Promise.resolve();
-      return "cached" as ReturnType<ProxyHandler<object>["get"]>;
+      return "cached" as ReturnType<NonNullable<ProxyHandler<object>["get"]>>;
     });
 
     const trap = pipe.wrap({})("get", () => () => "value");

@@ -18,11 +18,7 @@ import ProxyWrapper from "../utils/ProxyWrapper.js";
  * If no applicable behavior is found, a fallback proxy instance is created and returned.
  */
 export default function apply(wrapper: nx.ProxyWrapper) {
-  return (
-    target: nx.FunctionLike,
-    thisArg: unknown,
-    args: unknown[],
-  ): unknown => {
+  return (target: object, thisArg: unknown, args: unknown[]): unknown => {
     const { proxy, manager, traceable } = wrapper;
     const deferred = createDeferred<nx.FunctionLike>();
 

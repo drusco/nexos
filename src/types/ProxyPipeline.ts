@@ -6,8 +6,8 @@ declare global {
      * @typeParam K - The proxy trap name (e.g. `get`, `set`, `apply`).
      */
     type ProxyTrap<K extends keyof ProxyHandler<object>> = (
-      ...args: Parameters<ProxyHandler<object>[K]>
-    ) => ReturnType<ProxyHandler<object>[K]>;
+      ...args: Parameters<NonNullable<ProxyHandler<object>[K]>>
+    ) => ReturnType<NonNullable<ProxyHandler<object>[K]>>;
 
     /**
      * The context passed to a {@link ProxyMiddleware} for a given trap.
@@ -21,7 +21,7 @@ declare global {
       /** The trap name currently being executed. */
       trap: K;
       /** The arguments the trap was invoked with. */
-      args: Parameters<ProxyHandler<object>[K]>;
+      args: Parameters<NonNullable<ProxyHandler<object>[K]>>;
     };
 
     /**
@@ -39,9 +39,9 @@ declare global {
     type ProxyMiddleware<T> = <K extends keyof ProxyHandler<object>>(
       context: ProxyMiddlewareContext<T, K>,
       next: (
-        value?: ReturnType<ProxyHandler<object>[K]>,
-      ) => MaybePromise<ReturnType<ProxyHandler<object>[K]>>,
-    ) => MaybePromise<ReturnType<ProxyHandler<object>[K]>>;
+        value?: ReturnType<NonNullable<ProxyHandler<object>[K]>>,
+      ) => MaybePromise<ReturnType<NonNullable<ProxyHandler<object>[K]>>>,
+    ) => MaybePromise<ReturnType<NonNullable<ProxyHandler<object>[K]>>>;
 
     /**
      * Options controlling how a middleware is registered in a pipeline.

@@ -14,7 +14,7 @@ import { createDeferred, resolveWith } from "../utils/deferred.js";
  * throw a `TypeError` otherwise, so it is not re-validated here.
  */
 export default function setPrototypeOf(wrapper: nx.ProxyWrapper) {
-  return (target: object, prototype: object): boolean => {
+  return (target: object, prototype: object | null): boolean => {
     const { proxy } = wrapper;
     const deferred = createDeferred<nx.FunctionLike<[], boolean>>();
     let finalPrototype: unknown = prototype;

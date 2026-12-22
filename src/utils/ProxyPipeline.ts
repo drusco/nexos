@@ -126,13 +126,15 @@ export default class ProxyPipeline<
     ) => {
       const realHandler = handler(context);
 
-      return (...args: Parameters<ProxyHandler<object>[K]>) => {
+      return (...args: Parameters<NonNullable<ProxyHandler<object>[K]>>) => {
         const middlewares = this.collect(trap);
 
         const dispatch = (
           index: number,
-          value?: ReturnType<ProxyHandler<object>[K]>,
-        ): nx.MaybePromise<ReturnType<ProxyHandler<object>[K]>> => {
+          value?: ReturnType<NonNullable<ProxyHandler<object>[K]>>,
+        ): nx.MaybePromise<
+          ReturnType<NonNullable<ProxyHandler<object>[K]>>
+        > => {
           const middleware = middlewares[index];
 
           if (!middleware) {
@@ -141,12 +143,12 @@ export default class ProxyPipeline<
 
           return middleware(
             { context, trap, args },
-            (nextValue?: ReturnType<ProxyHandler<object>[K]>) =>
+            (nextValue?: ReturnType<NonNullable<ProxyHandler<object>[K]>>) =>
               dispatch(index + 1, nextValue),
           );
         };
 
-        return dispatch(0) as ReturnType<ProxyHandler<object>[K]>;
+        return dispatch(0) as ReturnType<NonNullable<ProxyHandler<object>[K]>>;
       };
     };
   }

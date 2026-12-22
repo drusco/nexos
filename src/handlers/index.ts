@@ -24,7 +24,7 @@ export default function createHandlers(
   const guard = <K extends keyof ProxyHandler<object>>(
     trap: nx.ProxyTrap<K>,
   ): nx.ProxyTrap<K> =>
-    ((...args: Parameters<ProxyHandler<object>[K]>) => {
+    ((...args: Parameters<NonNullable<ProxyHandler<object>[K]>>) => {
       if (wrapper.locked) {
         const error = new ProxyError(
           "The proxy is locked and cannot be used.",
@@ -45,7 +45,9 @@ export default function createHandlers(
   ): nx.ProxyTrap<K> => {
     const run = handle(trap, handler);
 
-    return guard(((...args: Parameters<ProxyHandler<object>[K]>) => {
+    return guard(((
+      ...args: Parameters<NonNullable<ProxyHandler<object>[K]>>
+    ) => {
       const { proxy } = wrapper;
 
       emitProxyEvent(
