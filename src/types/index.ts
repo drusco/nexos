@@ -7,6 +7,7 @@ import "./ProxyManager.js";
 import "./ProxyWrapper.js";
 // proxy pipeline
 import "./ProxyPipeline.js";
+import "./ProxyTarget.js";
 // event emission
 import "./events/EventEmittable.js";
 import "./events/EventEmitter.js";
@@ -28,6 +29,8 @@ import "./events/ProxyOwnKeysEvent.js";
 import "./events/ProxyPreventExtensionsEvent.js";
 import "./events/ProxySetEvent.js";
 import "./events/ProxySetPrototypeOfEvent.js";
+import "./events/ProxyWrapperEvent.js";
 // events reference
 import "./events/ManagerEvents.js";
 import "./events/ProxyEvents.js";
+import "./events/TraceableMapEvents.js";
