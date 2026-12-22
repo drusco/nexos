@@ -33,6 +33,9 @@ export default function getPrototypeOf(wrapper: nx.ProxyWrapper) {
       return resolveWith(deferred.resolve, event.returnValue);
     }
 
-    return resolveWith(deferred.resolve, Reflect.getPrototypeOf(target));
+    return resolveWith(
+      deferred.resolve,
+      Reflect.getPrototypeOf(target) as object,
+    );
   };
 }

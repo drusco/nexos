@@ -29,7 +29,7 @@ describe("ProxyPipeline", () => {
     // use the proxy
     proxy("test");
 
-    const [, next]: [object, nx.FunctionLike] = middleware.mock.lastCall;
+    const [, next]: [object, nx.FunctionLike] = middleware.mock.lastCall!;
 
     expect(middleware).toHaveBeenCalledTimes(1);
     expect(middleware).toHaveBeenCalledWith(

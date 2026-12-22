@@ -13,7 +13,7 @@ describe("GetPrototypeOf Handler", () => {
 
     const prototype = Reflect.getPrototypeOf(proxy);
 
-    const [event]: [nx.ProxyGetPrototypeOfEvent] = listener.mock.lastCall;
+    const [event]: [nx.ProxyGetPrototypeOfEvent] = listener.mock.lastCall!;
     const getResultFn = await event.data.result;
 
     expect(listener).toHaveBeenCalledTimes(2);
@@ -38,7 +38,7 @@ describe("GetPrototypeOf Handler", () => {
 
     expect(Object.getPrototypeOf(proxy)).toBe(Array.prototype);
 
-    const [event]: [nx.ProxyGetPrototypeOfEvent] = listener.mock.lastCall;
+    const [event]: [nx.ProxyGetPrototypeOfEvent] = listener.mock.lastCall!;
     const getResultFn = await event.data.result;
 
     expect(getResultFn()).toBe(Array.prototype);

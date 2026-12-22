@@ -142,7 +142,7 @@ class EventEmitter<
       }
     } catch (error) {
       if (errorListeners?.size) {
-        this.emitInternal("error", error);
+        this.emitInternal("error", error as Error);
       }
       throw error;
     }
@@ -186,7 +186,7 @@ class EventEmitter<
       }
     } catch (error) {
       if (errorListeners?.size) {
-        await this.emitInternalAsync("error", error);
+        await this.emitInternalAsync("error", error as Error);
       }
       throw error;
     }

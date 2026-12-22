@@ -13,7 +13,7 @@ describe("Has Handler", () => {
 
     Reflect.has(proxy, "foo");
 
-    const [event]: [nx.ProxyHasEvent] = listener.mock.lastCall;
+    const [event]: [nx.ProxyHasEvent] = listener.mock.lastCall!;
     const getResultFn: nx.FunctionLike = await event.data.result;
 
     expect(listener).toHaveBeenCalledTimes(2);
@@ -38,7 +38,7 @@ describe("Has Handler", () => {
 
     const result = Reflect.has(proxy, "foo");
 
-    const [event]: [nx.ProxyHasEvent] = listener.mock.lastCall;
+    const [event]: [nx.ProxyHasEvent] = listener.mock.lastCall!;
     const getResultFn: nx.FunctionLike = await event.data.result;
 
     expect(result).toBe(true);

@@ -32,7 +32,7 @@ describe("PreventExtensions Handler", () => {
 
     const result = Reflect.preventExtensions(proxy);
 
-    const [event]: [nx.ProxyPreventExtensionsEvent] = listener.mock.lastCall;
+    const [event]: [nx.ProxyPreventExtensionsEvent] = listener.mock.lastCall!;
     const getResult: nx.FunctionLike = await event.data.result;
 
     expect(listener).toHaveBeenCalledTimes(2);
@@ -56,7 +56,7 @@ describe("PreventExtensions Handler", () => {
     wrapper.events.on("proxy.preventExtensions", listener);
 
     const result = Reflect.preventExtensions(proxy);
-    const [event]: [nx.ProxyPreventExtensionsEvent] = listener.mock.lastCall;
+    const [event]: [nx.ProxyPreventExtensionsEvent] = listener.mock.lastCall!;
     const getResult: nx.FunctionLike = await event.data.result;
 
     expect(result).toBe(false);

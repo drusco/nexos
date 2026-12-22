@@ -4,7 +4,7 @@ export default function getSandbox(): nx.FunctionLike {
   // Remove function related properties for a clean state sandbox
   for (const key of Reflect.ownKeys(sandbox)) {
     const descriptor = Object.getOwnPropertyDescriptor(sandbox, key);
-    if (descriptor.configurable) {
+    if (descriptor?.configurable) {
       delete sandbox[key];
     }
   }

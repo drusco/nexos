@@ -15,7 +15,7 @@ describe("DeleteProperty Handler", () => {
 
     const result = Reflect.deleteProperty(proxy, "foo");
 
-    const [event]: [nx.ProxyDeletePropertyEvent] = listener.mock.lastCall;
+    const [event]: [nx.ProxyDeletePropertyEvent] = listener.mock.lastCall!;
 
     expect(result).toBe(true);
     expect(Object.hasOwn(proxy, "foo")).toBe(false);
@@ -59,7 +59,7 @@ describe("DeleteProperty Handler", () => {
     nexo.events.on("proxy.deleteProperty", listener);
 
     const result = Reflect.deleteProperty(proxy, "foo");
-    const [event]: [nx.ProxyDeletePropertyEvent] = listener.mock.lastCall;
+    const [event]: [nx.ProxyDeletePropertyEvent] = listener.mock.lastCall!;
     const getResultFn: nx.FunctionLike<[], boolean> = await event.data.result;
 
     expect(result).toBe(false);

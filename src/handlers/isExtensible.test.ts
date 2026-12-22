@@ -45,7 +45,7 @@ describe("IsExtensible Handler", () => {
     wrapper.events.on("proxy.isExtensible", listener);
 
     const result = Reflect.isExtensible(proxy);
-    const [event]: [nx.ProxyIsExtensibleEvent] = listener.mock.lastCall;
+    const [event]: [nx.ProxyIsExtensibleEvent] = listener.mock.lastCall!;
     const getResultFn: nx.FunctionLike = await event.data.result;
 
     expect(listener).toHaveBeenCalledTimes(2);

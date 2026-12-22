@@ -16,7 +16,7 @@ describe("Get Handler", () => {
     proxy[property] = value;
 
     const result = proxy[property];
-    const [event]: [nx.ProxyGetEvent] = listener.mock.lastCall;
+    const [event]: [nx.ProxyGetEvent] = listener.mock.lastCall!;
     const getResultFn: nx.FunctionLike = await event.data.result;
 
     expect(listener).toHaveBeenCalledTimes(2);
@@ -54,7 +54,7 @@ describe("Get Handler", () => {
     proxy[property] = value;
 
     const result = proxy[property];
-    const [event]: [nx.ProxyGetEvent] = listener.mock.lastCall;
+    const [event]: [nx.ProxyGetEvent] = listener.mock.lastCall!;
     const getResultFn: nx.FunctionLike = await event.data.result;
 
     expect(result).not.toBe(value);

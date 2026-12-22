@@ -15,7 +15,7 @@ describe("GetOwnPropertyDescriptor Handler", () => {
     const descriptor = Reflect.getOwnPropertyDescriptor(proxy, "foo");
 
     const [event]: [nx.ProxyGetOwnPropertyDescriptorEvent] =
-      listener.mock.lastCall;
+      listener.mock.lastCall!;
 
     const getResultFn: nx.FunctionLike<[], PropertyDescriptor> =
       await event.data.result;
@@ -135,7 +135,7 @@ describe("GetOwnPropertyDescriptor Handler", () => {
       "proxy.getOwnPropertyDescriptor",
       (event: nx.ProxyGetOwnPropertyDescriptorEvent) => {
         event.preventDefault();
-        return null; // Not a valid descriptor
+        return null as unknown as PropertyDescriptor; // Not a valid descriptor
       },
     );
 

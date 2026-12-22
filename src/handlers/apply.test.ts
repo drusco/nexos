@@ -21,7 +21,7 @@ describe("Apply Handler", () => {
     const thisArg = {};
 
     const result = Reflect.apply(wrapper.proxy, thisArg, args);
-    const [event]: [nx.ProxyApplyEvent] = listener.mock.lastCall;
+    const [event]: [nx.ProxyApplyEvent] = listener.mock.lastCall!;
     const getResult = await event.data.result;
 
     expect(listener).toHaveBeenCalledTimes(1);
@@ -89,7 +89,7 @@ describe("Apply Handler", () => {
 
     expect(() => wrapper.proxy()).toThrow("boom");
 
-    const [event]: [nx.ProxyApplyEvent] = applyListener.mock.lastCall;
+    const [event]: [nx.ProxyApplyEvent] = applyListener.mock.lastCall!;
     const getResult = await event.data.result;
 
     expect(() => getResult()).toThrow("boom");

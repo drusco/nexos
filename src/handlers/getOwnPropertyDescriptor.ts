@@ -40,6 +40,6 @@ export default function getOwnPropertyDescriptor(wrapper: nx.ProxyWrapper) {
       );
     }
 
-    return resolveWith(deferred.resolve, descriptor);
+    return resolveWith(deferred.resolve, descriptor as PropertyDescriptor);
   };
 }

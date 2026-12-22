@@ -51,8 +51,8 @@ class Event<T, D> implements nx.Event<T, D> {
     const { data, target, cancelable = false } = options;
 
     this.name = name;
-    this.data = data;
-    this.target = target;
+    this.data = data as D;
+    this.target = target as T;
     this.cancelable = cancelable;
     this.timestamp = Date.now();
     this._defaultPrevented = false;

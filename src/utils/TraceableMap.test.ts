@@ -9,7 +9,7 @@ describe("TraceableMap", () => {
     map.events.on("set", setCallback);
     map.set("foo", value);
 
-    const [setEvent]: [nx.Event] = setCallback.mock.lastCall;
+    const [setEvent]: [nx.Event] = setCallback.mock.lastCall!;
 
     expect(setCallback).toHaveBeenCalledTimes(1);
     expect(setEvent.name).toBe("set");
@@ -27,7 +27,7 @@ describe("TraceableMap", () => {
     map.set("foo", value);
     map.delete("foo");
 
-    const [deleteEvent] = deleteCallback.mock.lastCall;
+    const [deleteEvent] = deleteCallback.mock.lastCall!;
 
     expect(deleteCallback).toHaveBeenCalledTimes(1);
     expect(deleteEvent.name).toBe("delete");
@@ -47,7 +47,7 @@ describe("TraceableMap", () => {
 
     map.clear();
 
-    const [clearEvent] = clearCalback.mock.lastCall;
+    const [clearEvent] = clearCalback.mock.lastCall!;
 
     expect(clearCalback).toHaveBeenCalledTimes(1);
     expect(clearEvent.name).toBe("clear");

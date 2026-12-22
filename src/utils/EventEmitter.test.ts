@@ -25,7 +25,7 @@ describe("EventEmitter", () => {
 
     expect(() => emitter.emit("test", new Event("test"))).toThrow();
 
-    const [error]: [Error] = errorListener.mock.lastCall;
+    const [error]: [Error] = errorListener.mock.lastCall!;
 
     expect(errorListener).toHaveBeenCalledTimes(1);
     expect(error).toBeInstanceOf(Error);
@@ -52,8 +52,8 @@ describe("EventEmitter", () => {
 
     emitter.emit("customError", oops);
 
-    const [customError]: [Error] = customErrorListener.mock.lastCall;
-    const [error]: [Error] = errorListener.mock.lastCall;
+    const [customError]: [Error] = customErrorListener.mock.lastCall!;
+    const [error]: [Error] = errorListener.mock.lastCall!;
 
     expect(customErrorListener).toHaveBeenCalledTimes(1);
     expect(errorListener).toHaveBeenCalledTimes(1);
@@ -68,7 +68,7 @@ describe("EventEmitter", () => {
     emitter.on("test", listener);
     emitter.emit("test", testEvent);
 
-    const [event]: [nx.Event] = listener.mock.lastCall;
+    const [event]: [nx.Event] = listener.mock.lastCall!;
 
     expect(listener).toHaveBeenCalledTimes(1);
     expect(event).toBeInstanceOf(Event);
@@ -194,8 +194,8 @@ describe("EventEmitter", () => {
 
       await emitter.emitAsync("customError", oops);
 
-      const [customError]: [Error] = customErrorListener.mock.lastCall;
-      const [error]: [Error] = errorListener.mock.lastCall;
+      const [customError]: [Error] = customErrorListener.mock.lastCall!;
+      const [error]: [Error] = errorListener.mock.lastCall!;
 
       expect(customErrorListener).toHaveBeenCalledTimes(1);
       expect(errorListener).toHaveBeenCalledTimes(1);

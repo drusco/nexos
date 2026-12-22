@@ -19,7 +19,7 @@ describe("Construct Handler", () => {
     const args = ["foo", "bar"];
     const result = Reflect.construct(wrapper.proxy, args);
 
-    const [event]: [nx.ProxyConstructEvent] = listener.mock.lastCall;
+    const [event]: [nx.ProxyConstructEvent] = listener.mock.lastCall!;
     const getResult = await event.data.result;
 
     expect(listener).toHaveBeenCalledTimes(1);
@@ -77,7 +77,7 @@ describe("Construct Handler", () => {
 
     wrapper.events.on("proxy.construct", (event) => {
       event.preventDefault();
-      return "invalid" as null;
+      return "invalid" as unknown as object;
     });
 
     expect(() => Reflect.construct(wrapper.proxy, [])).toThrow(TypeError);

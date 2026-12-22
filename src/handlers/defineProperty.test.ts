@@ -13,7 +13,7 @@ describe("DefineProperty Handler", () => {
 
       const result = Reflect.defineProperty(proxy, "foo", { value: "bar" });
 
-      const [event]: [nx.ProxyDefinePropertyEvent] = listener.mock.lastCall;
+      const [event]: [nx.ProxyDefinePropertyEvent] = listener.mock.lastCall!;
       const getResultFn = await event.data.result;
 
       expect(result).toBe(true);

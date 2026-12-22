@@ -13,7 +13,7 @@ describe("Set Hander", () => {
 
     proxy.foo = "bar";
 
-    const [event]: [nx.ProxySetEvent] = listener.mock.lastCall;
+    const [event]: [nx.ProxySetEvent] = listener.mock.lastCall!;
     const getOperationResult: nx.FunctionLike = await event.data.result;
 
     expect(listener).toHaveBeenCalledTimes(2);
@@ -40,7 +40,7 @@ describe("Set Hander", () => {
 
     proxy.foo = true;
 
-    const [event]: [nx.ProxySetEvent] = listener.mock.lastCall;
+    const [event]: [nx.ProxySetEvent] = listener.mock.lastCall!;
     const getEventResult: nx.FunctionLike = await event.data.result;
 
     expect(proxy.foo).toBe(replacement);
@@ -62,7 +62,7 @@ describe("Set Hander", () => {
 
     proxy.foo = true;
 
-    const [event]: [nx.ProxySetEvent] = listener.mock.lastCall;
+    const [event]: [nx.ProxySetEvent] = listener.mock.lastCall!;
     const getEventResult: nx.FunctionLike = await event.data.result;
 
     expect(proxy.foo).toBe(replacement);

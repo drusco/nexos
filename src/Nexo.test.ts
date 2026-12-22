@@ -32,7 +32,7 @@ describe("Nexo", () => {
 
     const proxy = nexo.create(target);
     const wrapper = Nexo.wrap(proxy);
-    const [proxyEvent]: [nx.ProxyCreateEvent] = listener.mock.lastCall;
+    const [proxyEvent]: [nx.ProxyCreateEvent] = listener.mock.lastCall!;
 
     expect(listener).toHaveBeenCalledTimes(1);
     expect(proxyEvent).toBeInstanceOf(Event);
@@ -53,7 +53,7 @@ describe("Nexo", () => {
 
     expect(wrapper.id).toBe("foo");
     expect(nexo.entries.has("foo")).toBe(true);
-    expect(nexo.entries.get("foo").deref()).toBe(proxy);
+    expect(nexo.entries.get("foo")?.deref()).toBe(proxy);
     expect(sameProxy).toBe(proxy);
   });
 

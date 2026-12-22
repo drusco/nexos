@@ -14,7 +14,7 @@ describe("SetPrototypeOf Handler", () => {
 
     const result = Reflect.setPrototypeOf(proxy, prototype);
 
-    const [event]: [nx.ProxySetPrototypeOfEvent] = listener.mock.lastCall;
+    const [event]: [nx.ProxySetPrototypeOfEvent] = listener.mock.lastCall!;
     const getResult: nx.FunctionLike = await event.data.result;
 
     expect(listener).toHaveBeenCalledTimes(2);
@@ -33,13 +33,13 @@ describe("SetPrototypeOf Handler", () => {
 
     const listener = jest.fn((event: nx.ProxySetPrototypeOfEvent) => {
       event.preventDefault();
-      return null;
+      return null as unknown as object;
     });
 
     nexo.events.on("proxy.setPrototypeOf", listener);
 
     const result = Reflect.setPrototypeOf(proxy, Array.prototype);
-    const [event]: [nx.ProxySetPrototypeOfEvent] = listener.mock.lastCall;
+    const [event]: [nx.ProxySetPrototypeOfEvent] = listener.mock.lastCall!;
     const getResult: nx.FunctionLike = await event.data.result;
 
     expect(result).toBe(true);
@@ -123,7 +123,7 @@ describe("SetPrototypeOf Handler", () => {
     const prototype = Array.prototype;
 
     nexo.events.on("proxy.setPrototypeOf", () => {
-      return null; // should be ignored unless preventDefault is called
+      return null as unknown as object; // should be ignored unless preventDefault is called
     });
 
     const result = Reflect.setPrototypeOf(proxy, prototype);

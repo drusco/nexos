@@ -98,7 +98,7 @@ describe("ProxyWrapper", () => {
     wrapper.lock();
 
     const [eventName, event]: [string, nx.ProxyWrapperEvent] =
-      emitter.mock.lastCall;
+      emitter.mock.lastCall!;
 
     expect(eventName).toBe("proxy.lock");
     expect(event).toBeInstanceOf(ProxyEvent);
@@ -116,7 +116,7 @@ describe("ProxyWrapper", () => {
     wrapper.setManager(manager);
     wrapper.setId("test");
 
-    const [, event]: [string, nx.ProxyWrapperEvent] = emitter.mock.lastCall;
+    const [, event]: [string, nx.ProxyWrapperEvent] = emitter.mock.lastCall!;
 
     expect(emitter).toHaveBeenCalledWith("proxy.rename", event);
     expect(event).toBeInstanceOf(ProxyEvent);
@@ -134,7 +134,7 @@ describe("ProxyWrapper", () => {
 
     wrapper.setManager(manager);
 
-    const [, event]: [string, nx.ProxyWrapperEvent] = emitter.mock.lastCall;
+    const [, event]: [string, nx.ProxyWrapperEvent] = emitter.mock.lastCall!;
 
     expect(emitter).toHaveBeenCalledWith("proxy.manager", event);
     expect(event).toBeInstanceOf(ProxyEvent);
@@ -154,7 +154,7 @@ describe("ProxyWrapper", () => {
     wrapper.setManager(manager);
     wrapper.setTarget(newTarget);
 
-    const [, event]: [string, nx.ProxyWrapperEvent] = emitter.mock.lastCall;
+    const [, event]: [string, nx.ProxyWrapperEvent] = emitter.mock.lastCall!;
 
     expect(emitter).toHaveBeenCalledWith("proxy.target", event);
     expect(event).toBeInstanceOf(ProxyEvent);
@@ -214,7 +214,7 @@ describe("ProxyWrapper", () => {
     wrapper.lock();
     wrapper.unlock();
 
-    const [, event]: [string, nx.ProxyWrapperEvent] = emitter.mock.lastCall;
+    const [, event]: [string, nx.ProxyWrapperEvent] = emitter.mock.lastCall!;
 
     expect(emitter).toHaveBeenCalledWith("proxy.unlock", event);
     expect(event).toBeInstanceOf(ProxyEvent);

@@ -25,8 +25,8 @@ type Deferred<T> = {
  * await deferred.promise; // "done"
  */
 export function createDeferred<T>(): Deferred<T> {
-  let resolve: Deferred<T>["resolve"];
-  let reject: Deferred<T>["reject"];
+  let resolve!: Deferred<T>["resolve"];
+  let reject!: Deferred<T>["reject"];
 
   const promise = new Promise<T>((res, rej) => {
     resolve = res;
@@ -38,7 +38,7 @@ export function createDeferred<T>(): Deferred<T> {
 
 export function rejectWith(
   reject: nx.FunctionLike<[() => never]>,
-  error: Error,
+  error: unknown,
 ): never {
   reject(() => {
     throw error;

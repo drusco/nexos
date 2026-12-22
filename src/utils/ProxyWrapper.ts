@@ -48,12 +48,12 @@ class ProxyWrapper<T extends object = nx.Proxy> implements nx.ProxyWrapper<
     return this.isTraceable;
   }
 
-  get proxy(): nx.ProxyTarget<T> | undefined {
-    return this.proxyRef.deref();
+  get proxy(): nx.ProxyTarget<T> {
+    return this.proxyRef.deref() as nx.ProxyTarget<T>;
   }
 
   /** The underlying target object */
-  private proxyTarget: T;
+  private proxyTarget!: T;
 
   /** Whether the `proxy` was created with a custom target object */
   private isTraceable: boolean = false;
@@ -73,7 +73,7 @@ class ProxyWrapper<T extends object = nx.Proxy> implements nx.ProxyWrapper<
   >;
 
   /** A weak reference to the proxy being wrapped */
-  private proxyRef: WeakRef<nx.ProxyTarget<T>>;
+  private proxyRef!: WeakRef<nx.ProxyTarget<T>>;
 
   /** A unique identifier for the proxy */
   private proxyId: string = generateId();
@@ -87,15 +87,15 @@ class ProxyWrapper<T extends object = nx.Proxy> implements nx.ProxyWrapper<
 
     const proxy = new Proxy<nx.ProxyTarget<T>>(
       targetObject as nx.ProxyTarget<T>,
-      createHandlers(this),
+      createHandlers(this as nx.ProxyWrapper),
     );
 
     this.proxyTarget = targetObject as T;
     this.isTraceable = traceable;
     this.proxyRef = new WeakRef(proxy);
 
-    map.delete(prevProxy);
-    map.set(proxy, this);
+    map.delete(prevProxy!);
+    map.set(proxy, this as nx.ProxyWrapper);
   }
 
   /** Resolves the pipeline a wrapper inherits from a manager. */

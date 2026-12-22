@@ -38,7 +38,7 @@ describe("OwnKeys Handler", () => {
 
     const result = Reflect.ownKeys(proxy);
 
-    const [event]: [nx.ProxyOwnKeysEvent] = listener.mock.lastCall;
+    const [event]: [nx.ProxyOwnKeysEvent] = listener.mock.lastCall!;
     const getResultFn: nx.FunctionLike = await event.data.result;
 
     expect(listener).toHaveBeenCalledTimes(2);
@@ -62,7 +62,7 @@ describe("OwnKeys Handler", () => {
     Nexo.wrap(proxy).events.on("proxy.ownKeys", listener);
 
     const result = Reflect.ownKeys(proxy);
-    const [event]: [nx.ProxyOwnKeysEvent] = listener.mock.lastCall;
+    const [event]: [nx.ProxyOwnKeysEvent] = listener.mock.lastCall!;
     const getResult: nx.FunctionLike = await event.data.result;
 
     expect(event.returnValue).toStrictEqual(customResult);
@@ -83,7 +83,7 @@ describe("OwnKeys Handler", () => {
     Nexo.wrap(proxy).events.on("proxy.ownKeys", listener);
 
     const result = Reflect.ownKeys(proxy);
-    const [event]: [nx.ProxyOwnKeysEvent] = listener.mock.lastCall;
+    const [event]: [nx.ProxyOwnKeysEvent] = listener.mock.lastCall!;
     const getResult: nx.FunctionLike = await event.data.result;
 
     expect(event.returnValue).toStrictEqual(customResult);

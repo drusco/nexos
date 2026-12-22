@@ -54,7 +54,7 @@ describe("deferred", () => {
       const customValue = "anyValue";
       const result = resolveWith(resolve, customValue);
       const [getResult]: [nx.FunctionLike<[], typeof customValue>] =
-        resolve.mock.lastCall;
+        resolve.mock.lastCall!;
 
       expect(result).toBe(customValue);
       expect(resolve).toHaveBeenCalledTimes(1);
@@ -71,7 +71,7 @@ describe("deferred", () => {
       expect(() => rejectWith(reject, error)).toThrow(errorMessage);
       expect(reject).toHaveBeenCalledTimes(1);
 
-      const [getResult]: [nx.FunctionLike] = reject.mock.lastCall;
+      const [getResult]: [nx.FunctionLike] = reject.mock.lastCall!;
 
       expect(() => getResult()).toThrow(errorMessage);
     });
