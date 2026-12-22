@@ -33,3 +33,7 @@ jobs:
       - name: Run validation
         run: |
           npm run type-check && npm run lint-check && npm run format-check
+
+      - name: Build and check published types
+        run: |
+          npm run build && npm run attw

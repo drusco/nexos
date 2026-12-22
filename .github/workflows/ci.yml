@@ -25,13 +25,19 @@ jobs:
     uses: ./.github/workflows/security-audit.yml
     secrets: inherit
 
+  code_validation:
+    name: Run Code Validation
+    uses: ./.github/workflows/code-validation.yml
+    secrets: inherit
+
   semantic_release:
     name: Run Semantic Release
     uses: ./.github/workflows/semantic-release.yml
     secrets: inherit
     needs:
       - version_check
-    if: always() && needs.version_check.outputs.success == 'true'
+      - code_validation
+    if: always() && needs.version_check.outputs.success == 'true' && needs.code_validation.result == 'success'
 
   unit_tests:
     name: Run Unit Tests and Upload Coverage to Codecov
