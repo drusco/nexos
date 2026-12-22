@@ -62,7 +62,7 @@ describe("GetPrototypeOf Handler", () => {
 
   it("returns the traceable target prototype", () => {
     const nexo = new Nexo();
-    const target = [];
+    const target: unknown[] = [];
     const proxy = nexo.create(target);
 
     const prototype = Reflect.getPrototypeOf(target);

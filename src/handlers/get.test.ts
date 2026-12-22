@@ -40,7 +40,8 @@ describe("Get Handler", () => {
 
     const listener = jest.fn((event: nx.ProxyGetEvent) => {
       event.preventDefault();
-      const { target, property } = event.data;
+      const { property } = event.data;
+      const target = event.data.target as Record<nx.ObjectKey, unknown>;
       const currentValue = target[property];
       if (currentValue === value) {
         target[property] = newValue;

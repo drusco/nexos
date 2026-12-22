@@ -38,7 +38,7 @@ describe("ProxyWrapper", () => {
   it("prevents updating wrapper when the proxy is locked", () => {
     const wrapper = new ProxyWrapper();
     const manager = ProxyManager();
-    const target = [];
+    const target: unknown[] = [];
 
     wrapper.setId("test");
     wrapper.setManager(manager);
@@ -77,7 +77,7 @@ describe("ProxyWrapper", () => {
 
   it("allows setting an arbitrary traceable target object", () => {
     const wrapper = new ProxyWrapper();
-    const target = [];
+    const target: unknown[] = [];
 
     expect(wrapper.target).not.toBeUndefined();
     expect(wrapper.traceable).toBe(false);
@@ -225,7 +225,7 @@ describe("ProxyWrapper", () => {
 
   it("does not recreate the proxy when setting the same target", () => {
     const wrapper = new ProxyWrapper();
-    const target = [];
+    const target: unknown[] = [];
 
     wrapper.setTarget(target);
     const proxy = wrapper.proxy;

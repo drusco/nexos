@@ -73,7 +73,7 @@ describe("OwnKeys Handler", () => {
   it("prevents the default event behavior on proxies with target", async () => {
     const nexo = new Nexo();
     const proxy = nexo.create({ foo: true, bar: true });
-    const customResult = [];
+    const customResult: nx.ObjectKey[] = [];
 
     const listener = jest.fn((event: nx.ProxyOwnKeysEvent) => {
       event.preventDefault();

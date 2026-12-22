@@ -60,7 +60,7 @@ describe("Nexo", () => {
   it("Updates the proxy target", () => {
     const nexo = new Nexo();
     const targetA = {};
-    const targetB = [];
+    const targetB: unknown[] = [];
 
     const proxyA = nexo.use("foo", targetA);
     const proxyB = nexo.use("foo", targetB);
