@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 declare global {
   namespace nx {
     /** A valid object property key: a string or a symbol. */
@@ -10,11 +11,10 @@ declare global {
      * @typeParam R - Return type of the function.
      * @typeParam T - Type of the `this` context.
      */
-    type FunctionLike<
-      A extends unknown[] = unknown[],
-      R = unknown,
-      T = unknown,
-    > = (this: T, ...args: A) => R;
+    type FunctionLike<A extends unknown[] = any[], R = unknown, T = unknown> = (
+      this: T,
+      ...args: A
+    ) => R;
 
     /**
      * A value or a promise that resolves to that value.
